@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Unofficial Test Drive</title>
+<meta name="claude:search" content="An interactive campaign prototype for The Unofficial Test Drive: a map of Dubai mosques where you tap a mosque to see which MG cars are parked there, pick one, choose another mosque for Taraweeh and book a one-way test drive. Bold red-and-black poster look with a red city map on a black sea and drawn car illustrations. Works like a one-way car-sharing app.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Instrument+Serif:ital@0;1&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<style>
+:root{color-scheme:dark;--red:#f2170d;--ink:#0d0b0b;--card:#1f1a19;--line:#3a3130;--mute:#bdb3b1;--white:#fff;
+  --cond:'Archivo',system-ui,sans-serif;--serif:'Instrument Serif',Georgia,serif}
+:root[data-theme=light]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--ink);color:var(--white);font:16px/1.5 var(--cond);display:flex;flex-direction:column;overflow:hidden}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:3px solid var(--white);outline-offset:2px}
+.leaflet-marker-icon:focus{outline:none}.leaflet-marker-icon:focus-visible .pin{outline:3px solid var(--white);outline-offset:2px}
+
+/* header */
+.top{flex:none;background:var(--red);color:var(--ink);display:flex;align-items:center;gap:16px 28px;flex-wrap:wrap;
+  padding:10px max(16px,2vw) 12px}
+.brand{flex:1 1 420px}
+h1{margin:0;font:900 clamp(30px,4.2vw,52px)/1 var(--cond);font-stretch:62%;text-transform:uppercase;letter-spacing:-.01em}
+h1 em{font:italic 400 1.04em/1 var(--serif);text-transform:uppercase;letter-spacing:-.02em;font-stretch:normal}
+.sub{margin:4px 0 0;font:700 15px/1.2 var(--cond);font-stretch:90%}
+.steps{display:flex;gap:6px;margin:0;padding:0;list-style:none}
+.steps li{display:flex;align-items:center;gap:8px;padding:8px 14px 8px 12px;background:transparent;border:2px solid var(--ink);
+  font:800 16px/1 var(--cond);font-stretch:75%;text-transform:uppercase;clip-path:polygon(0 0,calc(100% - 10px) 0,100% 50%,calc(100% - 10px) 100%,0 100%)}
+.steps li.on{background:var(--ink);color:var(--red)}
+.steps li.past{opacity:.55}
+.proto{display:inline-block;margin-left:6px;padding:2px 7px;background:var(--ink);color:var(--red);font-size:13px;font-stretch:80%;vertical-align:1px}
+.ghost{background:none;border:2px solid var(--ink);color:var(--ink);font:800 15px/1 var(--cond);font-stretch:75%;text-transform:uppercase;
+  padding:0 14px;min-height:44px}
+.ghost:hover{background:var(--ink);color:var(--red)}
+
+/* layout */
+.app{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 430px}
+.mapwrap{position:relative;min-height:0}
+#map{position:absolute;inset:0;background:var(--ink)}
+.panel{overflow-y:auto;background:var(--ink);border-left:3px solid var(--red);display:flex;flex-direction:column}
+.pbody{padding:20px 20px 8px;flex:1}
+.pfoot{padding:14px 20px 18px;border-top:1px solid var(--line);color:var(--mute);font-size:13px}
+@media(max-width:860px){
+  html,body{height:auto}
+  body{display:block;overflow:visible}
+  .app{grid-template-columns:minmax(0,1fr);grid-template-rows:min(56vh,520px) auto}
+  .panel{border-left:0;border-top:3px solid var(--red);overflow:visible}
+  .top{padding-block:8px 10px}
+  .steps li{font-size:14px;padding:6px 12px 6px 9px}
+}
+
+/* map chrome */
+.hint{position:absolute;z-index:800;top:12px;left:50%;transform:translateX(-50%);max-width:calc(100% - 32px);
+  background:var(--ink);color:var(--white);padding:8px 14px;font:700 14px/1.2 var(--cond);text-align:center;pointer-events:none;
+  box-shadow:0 0 0 2px var(--white)}
+.hint:empty{display:none}
+.loading{position:absolute;z-index:900;inset:0;display:grid;place-items:center;color:var(--white);font:800 18px var(--cond);
+  font-stretch:75%;text-transform:uppercase;background:var(--ink)}
+.loading[hidden]{display:none}
+.leaflet-container{background:var(--ink);font-family:var(--cond)}
+.leaflet-control-attribution{background:rgba(13,11,11,.85)!important;color:#d8cfcd!important;font-size:11px}
+.leaflet-control-attribution a{color:#fff!important}
+.leaflet-bar a{background:var(--ink)!important;color:#fff!important;border-color:var(--line)!important;width:40px!important;height:40px!important;line-height:40px!important}
+
+/* district labels */
+.dl{font:700 12px/1 var(--cond);font-stretch:80%;color:rgba(13,11,11,.72);white-space:nowrap;transform:translate(-50%,-50%);
+  text-shadow:0 0 3px var(--red),0 0 3px var(--red),0 0 6px var(--red);display:none;pointer-events:none;text-transform:uppercase;letter-spacing:.04em}
+.zl12 .dl.major,.zl14 .dl{display:block}
+
+/* mosque pins */
+.mq::before{content:'';position:absolute;left:-5px;top:-5px;width:10px;height:10px;border-radius:50%;background:var(--ink);border:2px solid #fff}
+.pin{position:absolute;left:0;bottom:10px;transform:translateX(-50%);display:flex;align-items:center;gap:5px;padding:5px 9px 5px 7px;
+  background:var(--ink);color:#fff;border-radius:999px;font:800 14px/1 var(--cond);white-space:nowrap;box-shadow:0 3px 0 rgba(0,0,0,.3)}
+.pin::after{content:'';position:absolute;left:50%;bottom:-6px;margin-left:-6px;border:6px solid transparent;border-top-color:var(--ink);border-bottom:0}
+.pin svg{width:16px;height:16px;fill:currentColor;flex:none}
+.pin.zero{opacity:.55}
+.pin.lit,.pin.from,.pin.to{background:#fff;color:var(--ink)}
+.pin.lit::after,.pin.from::after,.pin.to::after{border-top-color:#fff}
+.pin.from{box-shadow:0 0 0 3px var(--ink)}
+.pin.to{box-shadow:0 0 0 3px var(--ink);padding:7px 11px 7px 9px;font-size:15px}
+.pin.dim{opacity:.5}
+.pl{position:absolute;left:0;top:9px;transform:translateX(-50%);font:800 13px/1.1 var(--cond);font-stretch:80%;color:var(--ink);white-space:nowrap;
+  display:none;text-shadow:0 0 3px var(--red),0 0 3px var(--red),0 0 5px var(--red)}
+.zl13 .pl,.mq.named .pl{display:block}
+.mq:hover .pl{display:block}
+.cardot{width:18px;height:18px;margin:-9px 0 0 -9px;border-radius:50%;background:#fff;border:5px solid var(--ink);box-shadow:0 0 0 3px #fff}
+
+/* panel content */
+h2{margin:0 0 6px;font:900 34px/1.02 var(--cond);font-stretch:62%;text-transform:uppercase}
+h3{margin:0;font:900 24px/1 var(--cond);font-stretch:70%;text-transform:uppercase}
+.lede{margin:0 0 16px;color:var(--mute)}
+.meta{margin:0 0 14px;color:var(--mute);font-weight:600}
+.back{background:none;border:0;padding:0;min-height:44px;color:var(--white);font:700 15px var(--cond);display:inline-flex;align-items:center;gap:6px;text-decoration:underline;text-underline-offset:3px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 12px;margin:0 -2px 6px;scrollbar-width:thin}
+.chip{flex:none;min-height:44px;padding:0 14px;border:2px solid var(--line);background:none;font:800 14px/1 var(--cond);font-stretch:80%;text-transform:uppercase;white-space:nowrap}
+.chip[aria-pressed=true]{background:var(--red);border-color:var(--red);color:var(--ink)}
+.list{list-style:none;margin:0;padding:0}
+.list li+li{border-top:1px solid var(--line)}
+.row{width:100%;display:flex;align-items:center;gap:12px;padding:12px 2px;background:none;border:0;text-align:left;min-height:60px}
+.row:hover b{text-decoration:underline;text-underline-offset:3px}
+.row span:first-child{flex:1}
+.row b{display:block;font:800 18px/1.15 var(--cond);font-stretch:85%}
+.row small{display:block;color:var(--mute);font-size:14px;margin-top:2px}
+.ct{flex:none;min-width:40px;padding:6px 8px;text-align:center;background:var(--red);color:var(--ink);font:900 17px/1 var(--cond)}
+.ct.zero{background:none;color:var(--mute);box-shadow:inset 0 0 0 2px var(--line)}
+.ct.km{background:none;color:#fff;box-shadow:inset 0 0 0 2px #fff;font-size:15px;min-width:64px}
+.cars{display:grid;gap:12px}
+.car{background:var(--card);display:grid;grid-template-columns:minmax(0,1fr);overflow:hidden}
+.car .stage{background:linear-gradient(#2a2322,#2a2322 62%,#151111 62%);padding:10px 16px 0}
+.art{display:block;width:100%;height:auto}
+.car .info{padding:12px 16px 16px;display:grid;gap:6px}
+.spec{margin:0;font-weight:700;font-stretch:90%}
+.line{margin:0;color:var(--mute);font-size:15px}
+.fuel{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--mute)}
+.fuel i{flex:1;height:6px;background:var(--line);position:relative}
+.fuel i b{position:absolute;inset:0 auto 0 0;background:#fff}
+.btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:50px;padding:0 18px;border:0;background:var(--red);color:var(--ink);
+  font:900 19px/1 var(--cond);font-stretch:75%;text-transform:uppercase}
+.btn:hover{background:#ff3b2f}
+.btn.alt{background:none;color:#fff;box-shadow:inset 0 0 0 2px #fff}
+.btn.alt:hover{background:#fff;color:var(--ink)}
+.btn+.btn{margin-top:10px}
+.note{background:var(--card);padding:12px 14px;margin:0 0 14px;font-size:15px}
+.note button{background:none;border:0;padding:0;color:#fff;text-decoration:underline;font-weight:700}
+.mini{display:flex;gap:12px;align-items:center;background:var(--card);padding:8px 12px;margin:0 0 16px}
+.mini svg{width:96px;flex:none}
+.mini b{display:block;font:900 18px/1 var(--cond);font-stretch:75%;text-transform:uppercase}
+.mini small{color:var(--mute);font-size:14px}
+.route{display:grid;grid-template-columns:20px minmax(0,1fr);gap:0 12px;margin:16px 0}
+.route i{grid-row:span 1;width:12px;height:12px;margin:6px 4px 0;border-radius:50%;background:#fff}
+.route i.to{background:var(--red);box-shadow:0 0 0 3px #fff}
+.route .bar{width:2px;height:22px;margin:2px 9px;background:repeating-linear-gradient(#fff 0 4px,transparent 4px 8px)}
+.route p{margin:0;font:800 19px/1.2 var(--cond);font-stretch:85%}
+.route small{display:block;color:var(--mute);font:500 14px var(--cond)}
+.facts{display:flex;gap:10px;margin:0 0 16px}
+.facts div{flex:1;background:var(--card);padding:10px 12px}
+.facts b{display:block;font:900 30px/1 var(--cond);font-stretch:70%}
+.facts span{color:var(--mute);font-size:13px}
+.pass{background:var(--red);color:var(--ink);padding:16px 18px;margin:0 0 16px}
+.pass span{font:800 14px var(--cond);text-transform:uppercase;font-stretch:80%}
+.pass strong{display:block;font:900 64px/1 var(--cond);font-stretch:70%;letter-spacing:.06em;margin:4px 0}
+.pass p{margin:0;font-weight:700}
+.tally{display:flex;gap:10px;margin:18px 0}
+.tally div{flex:1;border:2px solid var(--red);padding:12px}
+.tally b{display:block;font:900 44px/1 var(--cond);font-stretch:70%;color:var(--red)}
+.tally span{font-size:14px;color:var(--mute)}
+.fine{margin:8px 0 0}
+.fine a{color:#fff}
+.reset{background:none;border:0;padding:0;min-height:32px;color:#fff;text-decoration:underline;font-size:13px}
+
+/* about dialog */
+dialog{max-width:min(620px,calc(100% - 32px));border:0;padding:0;background:var(--red);color:var(--ink)}
+dialog::backdrop{background:rgba(13,11,11,.75)}
+.about{padding:24px 24px 22px}
+.about h2{font-size:30px;margin-top:18px}
+.about h2:first-child{margin-top:0}
+.about p{margin:0;font-weight:600}
+.about ol{list-style:none;margin:8px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.about li{background:var(--ink);color:#fff;padding:12px}
+.about li b{display:block;color:var(--red);font:900 22px/1 var(--cond);font-stretch:70%;text-transform:uppercase;margin-bottom:4px}
+.about .tag{margin-top:18px;font:900 22px/1.05 var(--cond);font-stretch:70%;text-transform:uppercase}
+.about .x{float:right;background:var(--ink);color:#fff;border:0;min-height:44px;padding:0 14px;font:800 14px var(--cond);text-transform:uppercase}
+@media(max-width:560px){.about ol{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <h1>The <em>Unofficial</em> Test Drive</h1>
+    <p class="sub">The ride to Taraweeh became the test drive. Dubai, every night of Ramadan. <span class="proto">Concept prototype, simulated fleet</span></p>
+  </div>
+  <ol class="steps" id="steps" aria-label="Progress">
+    <li data-s="book">Book</li><li data-s="drive">Drive</li><li data-s="leave">Leave it</li>
+  </ol>
+  <button class="ghost" id="aboutBtn" type="button">The idea</button>
+</header>
+<main class="app">
+  <div class="mapwrap">
+    <div id="map" role="region" aria-label="Map of Dubai mosques with MG cars"></div>
+    <div class="hint" id="hint" aria-hidden="true"></div>
+    <div class="loading" id="loading">Loading the Dubai map…</div>
+  </div>
+  <aside class="panel" aria-label="Booking">
+    <div class="pbody" id="pbody" aria-live="polite"><h2>Pick a mosque to start</h2><p class="lede">Loading the fleet…</p></div>
+    <div class="pfoot" id="pfoot"></div>
+  </aside>
+</main>
+<dialog id="about" aria-labelledby="aboutTitle">
+  <div class="about">
+    <button class="x" type="button" id="aboutClose">Close</button>
+    <h2 id="aboutTitle">The insight</h2>
+    <p>The drive to Taraweeh is the most regular drive of Ramadan, and many people pick a different mosque each night. Nobody sees it as a test drive.</p>
+    <h2>The idea</h2>
+    <p>Mosques become pick-up and drop-off points for MG cars. Take one from a mosque, pray Taraweeh at another, and leave it there.</p>
+    <h2>How it works</h2>
+    <ol>
+      <li><b>Book</b>Reserve an MG at your starting mosque.</li>
+      <li><b>Drive</b>Take it on the journey to Taraweeh prayers.</li>
+      <li><b>Leave it</b>Park at the destination mosque for the next driver.</li>
+    </ol>
+    <p class="tag">Every unofficial job needs an official partner.</p>
+  </div>
+</dialog>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+{
+/* ---------- data ---------- */
+// Mosque positions: Overture Maps places (Dec 2026 release), rounded. Names in English.
+const MOSQUES = [
+  ['jumeirah', 'Jumeirah Mosque', '', 'Jumeirah 1', 25.2339, 55.2654],
+  ['grand', 'Grand Mosque', '', 'Bur Dubai', 25.2642, 55.2968],
+  ['tajer', 'Khalifa Al Tajer Mosque', 'Al Tajer Mosque', 'Port Saeed', 25.2553, 55.3286],
+  ['futtaim', 'Al Futtaim Mosque', '', 'Deira', 25.2765, 55.3127],
+  ['horalanz', 'Hor Al Anz Mosque', '', 'Hor Al Anz', 25.2836, 55.3403],
+  ['satwa', 'Satwa Grand Mosque', '', 'Al Satwa', 25.2322, 55.2773],
+  ['tariq', 'Tariq Bin Ziyad Mosque', '', 'Al Wasl', 25.2063, 55.2687],
+  ['farooq', 'Al Farooq Omar Bin Al Khattab Mosque', 'Al Farooq Mosque', 'Al Safa', 25.1716, 55.2331],
+  ['fattan', 'Musabah Bin Rashid Al Fattan Mosque', 'Al Fattan Mosque', 'Al Manara', 25.1355, 55.2141],
+  ['quoz', 'Al Quoz Mosque', '', 'Al Quoz', 25.1414, 55.2506],
+  ['salam', 'Al Salam Mosque', '', 'Al Barsha 1', 25.1101, 55.2039],
+  ['ehills', 'Emirates Hills Mosque', '', 'Emirates Hills', 25.0687, 55.1739],
+  ['rahim', 'Al Rahim Mosque', '', 'Dubai Marina', 25.0688, 55.1322],
+  ['nadsheba', 'Nad Al Sheba Grand Mosque', 'Nad Al Sheba Mosque', 'Nad Al Sheba', 25.1527, 55.3179],
+  ['dso', 'Al Waha Mosque', '', 'Dubai Silicon Oasis', 25.1091, 55.3806],
+  ['warqa', 'Al Warqa Grand Mosque', 'Al Warqa Mosque', 'Al Warqa', 25.1941, 55.4061],
+  ['mirdif', 'Imam Abu Hanifa Mosque', 'Abu Hanifa Mosque', 'Mirdif', 25.2246, 55.4173],
+  ['rashidiya', 'Al Rashidiya Grand Mosque', 'Al Rashidiya Mosque', 'Al Rashidiya', 25.2340, 55.3828]
+].map(([id, name, short, area, lat, lon]) => ({id, name, short: short || name, area, lat, lon}));
+const MQ = Object.fromEntries(MOSQUES.map(m => [m.id, m]));
+
+const MODELS = {
+  rx9: {n: 'MG RX9', k: 'RX9', t: 'suv7', b: 'Large SUV', s: 7, p: 'Petrol', l: 'Room for the whole family, grandparents included.',
+        c: [['#c9cbce', 'Silver'], ['#2a2c30', 'Black'], ['#ecebe6', 'Pearl white'], ['#8e7f6c', 'Champagne']]},
+  hs:  {n: 'MG HS', k: 'HS', t: 'suv', b: 'Compact SUV', s: 5, p: 'Petrol', l: 'Easy to slot in when the mosque car park is full.',
+        c: [['#b1150d', 'Red'], ['#d7d8d9', 'White'], ['#5b6168', 'Grey']]},
+  zs:  {n: 'MG ZS', k: 'ZS', t: 'suvs', b: 'Small SUV', s: 5, p: 'Petrol', l: 'Small and nimble for the busy streets around the masjid.',
+        c: [['#1e4d8c', 'Blue'], ['#ecebe6', 'White'], ['#c9cbce', 'Silver']]},
+  mg7: {n: 'MG7', k: 'MG7', t: 'fast', b: 'Fastback sedan', s: 5, p: 'Petrol', l: 'Low, long and quiet on Sheikh Zayed Road.',
+        c: [['#2a2c30', 'Black'], ['#b1150d', 'Red'], ['#c9cbce', 'Silver']]},
+  gt:  {n: 'MG GT', k: 'GT', t: 'sedan', b: 'Sedan', s: 5, p: 'Petrol', l: 'A sensible sedan for the nightly run.',
+        c: [['#d7d8d9', 'White'], ['#5b6168', 'Grey']]},
+  mg4: {n: 'MG4 EV', k: 'MG4', t: 'hatch', b: 'Electric hatchback', s: 5, p: 'Electric', l: 'Arrive in silence. Fully electric.',
+        c: [['#e8e3d6', 'Ivory'], ['#3d7a74', 'Teal'], ['#2a2c30', 'Black']]},
+  cyb: {n: 'MG Cyberster', k: 'Cyberster', t: 'road', b: 'Electric roadster', s: 2, p: 'Electric', l: 'Two seats, roof down, for the suhoor run.',
+        c: [['#c4170f', 'Red'], ['#e7d36a', 'Yellow'], ['#2a2c30', 'Black']]}
+};
+
+// Starting fleet: which models wait at which mosque tonight (sample data).
+const PLAN = {
+  jumeirah: ['rx9', 'mg7', 'cyb'], grand: ['rx9', 'zs'], tajer: ['hs', 'rx9', 'gt'], futtaim: ['rx9', 'zs'],
+  horalanz: ['gt'], satwa: ['zs', 'rx9'], tariq: ['mg7', 'hs'], farooq: ['rx9', 'rx9', 'mg4', 'hs'],
+  fattan: ['gt', 'mg4'], quoz: [], salam: ['rx9', 'hs'], ehills: ['cyb', 'rx9'], rahim: ['cyb', 'mg7', 'zs'],
+  nadsheba: ['rx9', 'mg7'], dso: ['mg4', 'zs'], warqa: ['rx9', 'zs'], mirdif: ['hs', 'rx9', 'mg4'], rashidiya: ['rx9', 'hs', 'gt']
+};
+
+/* ---------- helpers ---------- */
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const KEY = 'unofficial-test-drive-dubai-v1';
+
+function haversine(a, b) {
+  const r = Math.PI / 180, dLa = (b.lat - a.lat) * r, dLo = (b.lon - a.lon) * r;
+  const h = Math.sin(dLa / 2) ** 2 + Math.cos(a.lat * r) * Math.cos(b.lat * r) * Math.sin(dLo / 2) ** 2;
+  return 12742 * Math.asin(Math.sqrt(h));
+}
+function trip(a, b) { // rough road estimate: straight line x1.3, 38 km/h average at Isha time
+  const km = haversine(MQ[a], MQ[b]) * 1.3;
+  return {km: km < 10 ? Math.round(km * 10) / 10 : Math.round(km), min: Math.round(km / 38 * 60 + 4)};
+}
+function seeded(n) { let t = n; return () => { t = (t + 0x6D2B79F5) | 0; let x = Math.imul(t ^ (t >>> 15), 1 | t); x = (x + Math.imul(x ^ (x >>> 7), 61 | x)) ^ x; return ((x ^ (x >>> 14)) >>> 0) / 4294967296; }; }
+
+function freshFleet() {
+  const rnd = seeded(1448), count = {}, fleet = {};
+  for (const [mid, models] of Object.entries(PLAN)) for (const k of models) {
+    count[k] = (count[k] || 0) + 1;
+    const id = MODELS[k].k.toUpperCase().slice(0, 3) + '-' + String(count[k]).padStart(2, '0');
+    fleet[id] = {m: k, color: (count[k] - 1) % MODELS[k].c.length, at: mid, fuel: 55 + Math.round(rnd() * 45)};
+  }
+  return fleet;
+}
+const fresh = () => ({v: 1, step: 'pick', from: null, car: null, to: null, filter: 'all', fleet: freshFleet(), trips: [], booking: null, last: null});
+
+/* ---------- car drawing ---------- */
+const TYPES = { // side profiles, facing right; x0/x1 tail/nose, rt roof, rd rear roof drop, rf/wb windscreen top/base, hy hood
+  suv7:  {x0: 8,  x1: 232, ry: 40, dk: 6,  rr: 20, rt: 13, rd: 3, rf: 150, wb: 194, hy: 37, gb: 31, gy: 33, go: 10, wh: [56, 192], wr: 17, pl: [.36, .7], clad: 1},
+  suv:   {x0: 16, x1: 226, ry: 42, dk: 6,  rr: 28, rt: 16, rd: 4, rf: 146, wb: 190, hy: 39, gb: 44, gy: 35, go: 10, wh: [62, 186], wr: 17, pl: [.52], clad: 1},
+  suvs:  {x0: 24, x1: 218, ry: 44, dk: 6,  rr: 36, rt: 20, rd: 3, rf: 144, wb: 182, hy: 41, gb: 48, gy: 37, go: 10, wh: [66, 180], wr: 16, pl: [.52], clad: 1},
+  sedan: {x0: 12, x1: 228, ry: 47, dk: 30, rr: 72, rt: 25, rd: 0, rf: 138, wb: 182, hy: 46, gb: 84, gy: 45, go: 6,  wh: [58, 190], wr: 15, pl: [.5]},
+  fast:  {x0: 10, x1: 230, ry: 48, dk: 10, rr: 74, rt: 26, rd: 0, rf: 130, wb: 180, hy: 47, gb: 60, gy: 46, go: 2,  wh: [56, 192], wr: 16, pl: [.58]},
+  hatch: {x0: 22, x1: 220, ry: 44, dk: 8,  rr: 40, rt: 21, rd: 2, rf: 140, wb: 180, hy: 44, gb: 50, gy: 42, go: 6,  wh: [62, 184], wr: 16, pl: [.55]},
+  road:  {x0: 14, x1: 228, ry: 47, dk: 52, rr: 92, rt: 32, rd: 0, rf: 120, wb: 150, hy: 45, gb: 98, gy: 44, go: 4, wh: [60, 190], wr: 16, pl: []}
+};
+let uid = 0;
+function carArt(type, color) {
+  const t = TYPES[type], id = 'c' + (++uid);
+  const {x0, x1, ry, dk, rr, rt, rd, rf, wb, hy, gb, gy, go, wh, wr, pl, clad} = t, mid = (rr + rf) / 2;
+  const body = `M${x0},68 L${x0},${ry} Q${x0},${ry - 7} ${x0 + 7},${ry - 8} L${x0 + dk},${ry - 8} L${rr},${rt + rd + 3} Q${rr + 2},${rt + rd} ${rr + 9},${rt + rd} Q${mid},${rt - 1} ${rf - 8},${rt} Q${rf},${rt} ${rf + 5},${rt + 4} L${wb},${hy} L${x1 - 10},${hy + 3} Q${x1},${hy + 5} ${x1 + 1},${hy + 13} L${x1 + 2},66 Q${x1 + 2},72 ${x1 - 4},72 L${x0 + 4},72 Q${x0},72 ${x0},68 Z`;
+  const glass = `M${gb},${gy} L${rr + go},${rt + rd + 3} Q${mid},${rt + 2} ${rf - 6},${rt + 3} Q${rf - 1},${rt + 3} ${rf + 3},${rt + 7} L${wb - 5},${hy - 1} Z`;
+  const pillars = pl.map(f => { const x = rr + f * (wb - rr); return `<rect x="${(x - 2).toFixed(1)}" y="${rt - 2}" width="4" height="${hy - rt + 4}" fill="${color}"/>`; }).join('');
+  const arch = cx => clad ? `<circle cx="${cx}" cy="70" r="${wr + 6}" fill="#151313"/>` : '';
+  const wheel = cx => `<circle cx="${cx}" cy="70" r="${wr + 3}" fill="#080707"/><circle cx="${cx}" cy="70" r="${wr}" fill="#1b1918"/>` +
+    `<circle cx="${cx}" cy="70" r="${wr * .62}" fill="url(#r${id})"/>` +
+    [0, 72, 144, 216, 288].map(a => `<path d="M${cx},70 l0,-${(wr * .58).toFixed(1)}" stroke="#34302f" stroke-width="2.4" transform="rotate(${a} ${cx} 70)"/>`).join('') +
+    `<circle cx="${cx}" cy="70" r="2.4" fill="#34302f"/>`;
+  return `<svg class="art" viewBox="0 6 242 84" aria-hidden="true" focusable="false"><defs>` +
+    `<clipPath id="k${id}"><path d="${body}"/></clipPath>` +
+    `<linearGradient id="s${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".5"/><stop offset=".42" stop-color="#fff" stop-opacity=".06"/><stop offset=".62" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".55"/></linearGradient>` +
+    `<linearGradient id="g${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5a6574"/><stop offset="1" stop-color="#0d1015"/></linearGradient>` +
+    `<radialGradient id="r${id}"><stop offset="0" stop-color="#eceef0"/><stop offset="1" stop-color="#868b92"/></radialGradient></defs>` +
+    `<ellipse cx="${(x0 + x1) / 2}" cy="86" rx="${(x1 - x0) / 2 + 8}" ry="3.6" fill="#000" opacity=".6"/>` +
+    wh.map(arch).join('') + `<path d="${body}" fill="${color}"/>` +
+    `<g clip-path="url(#k${id})"><path d="${glass}" fill="url(#g${id})"/><path d="M${mid - 10},${rt} L${mid + 4},${rt} L${mid - 14},${hy} L${mid - 28},${hy} Z" fill="#fff" opacity=".1"/>${pillars}` +
+    (clad ? `<rect x="0" y="63" width="242" height="12" fill="#151313"/>` : `<rect x="0" y="67" width="242" height="8" fill="#000" opacity=".35"/>`) +
+    `<rect x="0" y="0" width="242" height="90" fill="url(#s${id})"/><path d="M${x0 + 4},${hy + 9} L${x1 - 4},${hy + 11}" stroke="#fff" stroke-opacity=".3" stroke-width="1"/>` +
+    `<path d="M${x1 - 8},${hy + 14} L${x1 + 3},${hy + 14} L${x1 + 3},${hy + 21} L${x1 - 6},${hy + 21} Z" fill="#0b0b0b"/></g>` +
+    `<path d="M${x1 - 14},${hy + 6} L${x1},${hy + 9}" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/>` +
+    `<path d="M${x0 + 1},${ry - 3} L${x0 + 10},${ry - 5}" stroke="#ff2a14" stroke-width="3" stroke-linecap="round"/>` +
+    wh.map(wheel).join('') + `</svg>`;
+}
+const carOf = id => { const c = S.fleet[id], m = MODELS[c.m]; return {id, ...c, model: m, paint: m.c[c.color]}; };
+const art = id => { const c = carOf(id); return carArt(c.model.t, c.paint[0]); };
+
+/* ---------- state ---------- */
+let S;
+function load() { try { const d = JSON.parse(localStorage.getItem(KEY)); if (d && d.v === 1 && d.fleet) return d; } catch (e) {} return null; }
+function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+const carsAt = (mid, f = S.filter) => Object.keys(S.fleet).filter(id => S.fleet[id].at === mid && !(S.booking && S.booking.car === id) && (f === 'all' || S.fleet[id].m === f));
+const fmtKm = km => (km < 10 ? km.toFixed(1) : Math.round(km)) + ' km';
+
+/* ---------- map ---------- */
+const map = L.map('map', {zoomControl: false, preferCanvas: true, minZoom: 10, maxZoom: 17, zoomSnap: .25, wheelPxPerZoomLevel: 90, maxBoundsViscosity: 1});
+L.control.zoom({position: 'bottomright'}).addTo(map);
+map.attributionControl.setPrefix(false).addAttribution('Map © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors, <a href="https://overturemaps.org">Overture Maps</a>');
+for (const [name, z] of [['base', 300], ['streets', 350], ['roads', 380], ['labels', 450]]) { map.createPane(name).style.zIndex = z; }
+map.getPane('labels').style.pointerEvents = 'none';
+const mosqueBounds = L.latLngBounds(MOSQUES.map(m => [m.lat, m.lon]));
+let mapBounds = null;
+map.fitBounds(mosqueBounds, {padding: [30, 30], animate: false});
+
+const pinIcon = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 18v-6.5C2 8 4.6 5.6 8 4.7c.2-.9.6-1.6 1-2 .4.4.8 1.1 1 2 3.4.9 6 3.3 6 6.8V18H2Z"/><path d="M16.8 18V6.5l.7-2.4.7 2.4V18h-1.4Z"/></svg>';
+const markers = {};
+for (const m of MOSQUES) {
+  markers[m.id] = L.marker([m.lat, m.lon], {icon: L.divIcon({className: 'mq', iconSize: [0, 0]}), title: m.name, alt: m.name, keyboard: true, riseOnHover: true}).addTo(map).on('click', () => onMosque(m.id));
+}
+
+let routeLayers = [], carDot = null, raf = 0;
+function clearRoute() { routeLayers.forEach(l => l.remove()); routeLayers = []; if (carDot) { carDot.remove(); carDot = null; } cancelAnimationFrame(raf); }
+function arc(a, b) {
+  const n = 60, pts = [], k = .18;
+  const cLat = (a.lat + b.lat) / 2 + (b.lon - a.lon) * k, cLon = (a.lon + b.lon) / 2 - (b.lat - a.lat) * k;
+  for (let i = 0; i <= n; i++) {
+    const t = i / n, u = 1 - t;
+    pts.push([u * u * a.lat + 2 * u * t * cLat + t * t * b.lat, u * u * a.lon + 2 * u * t * cLon + t * t * b.lon]);
+  }
+  return pts;
+}
+function drawRoute(animate) {
+  clearRoute();
+  if (!S.from || !S.to) return;
+  const pts = arc(MQ[S.from], MQ[S.to]);
+  routeLayers.push(L.polyline(pts, {color: '#0d0b0b', weight: 9, opacity: .9, interactive: false}).addTo(map));
+  routeLayers.push(L.polyline(pts, {color: '#fff', weight: 3.5, dashArray: '1 9', lineCap: 'round', interactive: false}).addTo(map));
+  if (!animate) return;
+  carDot = L.marker(pts[0], {icon: L.divIcon({className: '', html: '<div class="cardot"></div>', iconSize: [0, 0]}), interactive: false, keyboard: false, zIndexOffset: 2000}).addTo(map);
+  if (reduce) { carDot.setLatLng(pts[Math.round(pts.length * .45)]); return; }
+  const t0 = performance.now();
+  const step = now => { const t = ((now - t0) % 7000) / 7000; carDot.setLatLng(pts[Math.min(pts.length - 1, Math.floor(t * pts.length))]); raf = requestAnimationFrame(step); };
+  raf = requestAnimationFrame(step);
+}
+function fly(latlng, z) { map.flyTo(latlng, Math.max(z, map.getZoom()), {animate: !reduce, duration: .7}); }
+function fitPair() { map.flyToBounds(L.latLngBounds([[MQ[S.from].lat, MQ[S.from].lon], [MQ[S.to].lat, MQ[S.to].lon]]), {padding: [70, 70], maxZoom: 14.5, animate: !reduce, duration: .7}); }
+
+function renderPins() {
+  for (const m of MOSQUES) {
+    let cls = '', txt = '', named = false;
+    const n = carsAt(m.id).length;
+    if (S.step === 'pick' || S.step === 'car') {
+      txt = n; cls = n ? '' : 'zero';
+      if (m.id === S.from) { cls = 'from'; named = true; }
+    } else if (S.step === 'drop' || S.step === 'confirm') {
+      if (m.id === S.from) { cls = 'from'; txt = 'Start'; named = true; }
+      else if (m.id === S.to) { cls = 'to'; txt = fmtKm(trip(S.from, m.id).km); named = true; }
+      else { cls = S.step === 'drop' ? 'lit' : 'dim'; txt = fmtKm(trip(S.from, m.id).km); }
+    } else {
+      if (m.id === S.from) { cls = S.step === 'done' ? 'dim' : 'from'; txt = S.step === 'done' ? carsAt(m.id).length : 'Start'; named = S.step !== 'done'; }
+      else if (m.id === S.to) { cls = 'to'; txt = S.step === 'done' ? 'Parked' : 'Taraweeh'; named = true; }
+      else { cls = 'dim'; txt = n; }
+    }
+    markers[m.id].setIcon(L.divIcon({className: 'mq' + (named ? ' named' : ''), iconSize: [0, 0],
+      html: `<div class="pin ${cls}">${pinIcon}<b>${esc(txt)}</b></div><span class="pl">${esc(m.short)}</span>`}));
+    markers[m.id].setZIndexOffset(named ? 1000 : 0);
+  }
+}
+
+/* ---------- panel ---------- */
+const chips = () => `<div class="chips" role="group" aria-label="Show cars by model">` +
+  [['all', 'All cars'], ...Object.entries(MODELS).map(([k, m]) => [k, m.n])].map(([k, n]) =>
+    `<button class="chip" type="button" data-act="filter" data-id="${k}" aria-pressed="${S.filter === k}">${esc(n)}</button>`).join('') + `</div>`;
+
+function mosqueRow(m, right, act = 'from') {
+  const models = [...new Set(carsAt(m.id, 'all').map(id => MODELS[S.fleet[id].m].k))];
+  const sub = act === 'from' ? m.area + (models.length ? ' · ' + models.join(', ') : ' · no cars tonight') : m.area;
+  return `<li><button class="row" type="button" data-act="${act}" data-id="${m.id}"><span><b>${esc(m.name)}</b><small>${esc(sub)}</small></span>${right}</button></li>`;
+}
+
+function carCard(id) {
+  const c = carOf(id), m = c.model;
+  return `<article class="car"><div class="stage">${carArt(m.t, c.paint[0])}</div><div class="info">
+    <h3>${esc(m.n)}</h3>
+    <p class="spec">${esc(m.b)} · ${m.s} seats · ${esc(m.p)}</p>
+    <p class="line">${esc(m.l)}</p>
+    <div class="fuel"><i><b style="width:${c.fuel}%"></b></i><span>${m.p === 'Electric' ? 'Charge' : 'Fuel'} ${c.fuel}% · ${esc(c.paint[1])} · ${esc(id)}</span></div>
+    <button class="btn" type="button" data-act="take" data-id="${id}">Take this one</button></div></article>`;
+}
+
+const VIEWS = {
+  pick() {
+    const total = Object.keys(S.fleet).length - (S.booking ? 1 : 0);
+    const list = MOSQUES.slice().sort((a, b) => (carsAt(b.id).length > 0) - (carsAt(a.id).length > 0) || a.name.localeCompare(b.name));
+    return `<h2>Pick a mosque to start</h2>
+      <p class="lede">${total} MG cars are parked at ${MOSQUES.length} mosques across Dubai tonight. Take one to Taraweeh at another mosque and leave it there.</p>
+      ${chips()}
+      <ul class="list">${list.map(m => { const n = carsAt(m.id).length; return mosqueRow(m, `<span class="ct ${n ? '' : 'zero'}" aria-label="${n} cars">${n}</span>`); }).join('')}</ul>`;
+  },
+  car() {
+    const m = MQ[S.from], ids = carsAt(m.id), all = carsAt(m.id, 'all');
+    let body;
+    if (ids.length) body = `<div class="cars">${ids.map(carCard).join('')}</div>`;
+    else {
+      const near = MOSQUES.filter(x => x.id !== m.id && carsAt(x.id).length).sort((a, b) => haversine(m, a) - haversine(m, b)).slice(0, 3);
+      body = `<p class="note">${S.filter === 'all' ? 'No cars left here tonight.' : `No ${esc(MODELS[S.filter].n)} here tonight.`} The nearest mosques that have one:</p>
+        <ul class="list">${near.map(x => mosqueRow(x, `<span class="ct km">${fmtKm(trip(m.id, x.id).km)}</span>`)).join('')}</ul>`;
+    }
+    const filterNote = S.filter !== 'all' && all.length > ids.length
+      ? `<p class="note">Showing ${esc(MODELS[S.filter].n)} only. <button type="button" data-act="filter" data-id="all">Show all ${all.length} cars here</button></p>` : '';
+    return `<button class="back" type="button" data-act="home">← All mosques</button>
+      <h2>${esc(m.name)}</h2>
+      <p class="meta">${esc(m.area)} · ${all.length === 1 ? '1 car' : all.length + ' cars'} here tonight</p>
+      ${filterNote}${body}`;
+  },
+  drop() {
+    const c = carOf(S.car), m = MQ[S.from];
+    const list = MOSQUES.filter(x => x.id !== m.id).sort((a, b) => haversine(m, a) - haversine(m, b));
+    return `<button class="back" type="button" data-act="backcar">← Change car</button>
+      <div class="mini">${art(S.car)}<span><b>${esc(c.model.n)}</b><small>${esc(c.paint[1])} · from ${esc(m.name)}</small></span></div>
+      <h2>Where are you praying Taraweeh tonight?</h2>
+      <p class="lede">Tap a mosque on the map or choose one below. You leave the car there for the next driver.</p>
+      <ul class="list">${list.map(x => { const t = trip(m.id, x.id); return mosqueRow(x, `<span class="ct km">${fmtKm(t.km)}</span>`, 'to'); }).join('')}</ul>`;
+  },
+  confirm() {
+    const c = carOf(S.car), a = MQ[S.from], b = MQ[S.to], t = trip(a.id, b.id);
+    return `<button class="back" type="button" data-act="backdrop">← Change mosque</button>
+      <div class="car"><div class="stage">${art(S.car)}</div></div>
+      <h2 style="margin-top:16px">Your unofficial test drive</h2>
+      <p class="meta">${esc(c.model.n)} · ${esc(c.paint[1])} · ${c.model.s} seats · ${esc(c.model.p)}</p>
+      <div class="route"><i></i><p>${esc(a.name)}<small>Pick up · ${esc(a.area)}</small></p><span class="bar"></span><span></span><i class="to"></i><p>${esc(b.name)}<small>Pray Taraweeh, then leave it here · ${esc(b.area)}</small></p></div>
+      <div class="facts"><div><b>${fmtKm(t.km)}</b><span>about, by road</span></div><div><b>${t.min} min</b><span>about, at Isha time</span></div><div><b>Free</b><span>it's a test drive</span></div></div>
+      <button class="btn" type="button" data-act="book">Book this drive</button>`;
+  },
+  drive() {
+    const k = S.booking, c = carOf(k.car), a = MQ[k.from], b = MQ[k.to];
+    return `<div class="pass"><span>Unlock code</span><strong>${esc(k.code)}</strong><p>${esc(c.model.n)} · ${esc(c.paint[1])} · ${esc(c.id)} is waiting at ${esc(a.name)}. Unlock it within 20 minutes.</p></div>
+      <h2>Drive to ${esc(b.short)}</h2>
+      <p class="lede">Take it on the journey to Taraweeh. About ${fmtKm(k.km)}, around ${k.min} minutes.</p>
+      <div class="route"><i></i><p>${esc(a.name)}<small>${esc(a.area)}</small></p><span class="bar"></span><span></span><i class="to"></i><p>${esc(b.name)}<small>${esc(b.area)}</small></p></div>
+      <button class="btn" type="button" data-act="park">I've parked at ${esc(b.short)}</button>
+      <button class="btn alt" type="button" data-act="cancel">Cancel booking</button>`;
+  },
+  done() {
+    const k = S.last, c = carOf(k.car), b = MQ[k.to];
+    const km = S.trips.reduce((s, x) => s + x.km, 0);
+    return `<div class="car"><div class="stage">${art(k.car)}</div></div>
+      <h2 style="margin-top:16px">Left at ${esc(b.short)} for the next driver</h2>
+      <p class="lede">The ${esc(c.model.n)} now shows up at ${esc(b.name)}. Taqabbal Allah.</p>
+      <div class="tally"><div><b>${S.trips.length}</b><span>${S.trips.length === 1 ? 'test drive' : 'test drives'} by you</span></div><div><b>${fmtKm(km).replace(' km', '')}</b><span>km driven, about</span></div></div>
+      <button class="btn" type="button" data-act="again">Book another drive</button>
+      <button class="btn alt" type="button" data-act="fromhere">Take a car from ${esc(b.short)}</button>`;
+  }
+};
+
+let resetArmed = false;
+function renderFoot() {
+  const km = S.trips.reduce((s, x) => s + x.km, 0);
+  const mine = S.trips.length ? `Your drives: ${S.trips.length}, about ${fmtKm(km)}. ` : '';
+  $('pfoot').innerHTML = `<p class="fine">${mine}Concept prototype for the campaign. The fleet, availability, codes and bookings are simulated sample data; this is not an MG Motor service.
+    Distances are straight-line estimates. Mosque positions and map: OpenStreetMap contributors and Overture Maps.</p>
+    <button class="reset" type="button" data-act="reset">${resetArmed ? 'Tap again to put every car back' : 'Reset the demo'}</button>`;
+}
+
+const HINTS = {
+  pick: () => 'Tap a mosque to see its cars',
+  car: () => `${carsAt(S.from, 'all').length} cars at ${MQ[S.from].short}`,
+  drop: () => 'Now tap the mosque where you will pray Taraweeh',
+  confirm: () => '',
+  drive: () => `Drive to ${MQ[S.to].short}`,
+  done: () => ''
+};
+function renderSteps() {
+  const at = {pick: 0, car: 0, drop: 0, confirm: 0, drive: 1, done: 2}[S.step];
+  document.querySelectorAll('#steps li').forEach((li, i) => { li.className = i === at ? 'on' : i < at ? 'past' : ''; if (i === at) li.setAttribute('aria-current', 'step'); else li.removeAttribute('aria-current'); });
+}
+function render(scroll) {
+  $('pbody').innerHTML = VIEWS[S.step]();
+  renderFoot(); renderSteps(); renderPins();
+  $('hint').textContent = HINTS[S.step]();
+  drawRoute(S.step === 'drive');
+  if (scroll) document.querySelector('.panel').scrollTop = 0;
+  save();
+}
+
+/* ---------- actions ---------- */
+function onMosque(id) {
+  if (S.step === 'drive') return;
+  if ((S.step === 'drop' || S.step === 'confirm') && id !== S.from) { S.to = id; S.step = 'confirm'; render(true); fitPair(); return; }
+  if (S.step === 'drop' || S.step === 'confirm') return;
+  S.from = id; S.car = null; S.to = null; S.step = 'car';
+  render(true); fly([MQ[id].lat, MQ[id].lon], 13.5);
+}
+const ACTS = {
+  filter(id) { S.filter = id; render(); },
+  home() { S.step = 'pick'; S.from = S.car = S.to = null; render(true); },
+  from(id) { onMosque(id); },
+  take(id) { S.car = id; S.step = 'drop'; render(true); map.flyToBounds(mosqueBounds, {padding: [40, 40], animate: !reduce, duration: .7}); },
+  backcar() { S.step = 'car'; S.to = null; render(true); },
+  to(id) { onMosque(id); },
+  backdrop() { S.step = 'drop'; S.to = null; render(true); },
+  book() {
+    const t = trip(S.from, S.to);
+    S.booking = {car: S.car, from: S.from, to: S.to, km: t.km, min: t.min, code: String(1000 + Math.floor(Math.random() * 9000)), at: Date.now()};
+    S.step = 'drive'; render(true); fitPair();
+  },
+  cancel() { S.booking = null; S.step = 'car'; S.to = null; render(true); },
+  park() {
+    const k = S.booking, c = S.fleet[k.car];
+    c.at = k.to; c.fuel = Math.max(12, c.fuel - Math.ceil(k.km * .8));
+    const rec = {car: k.car, from: k.from, to: k.to, km: k.km, at: Date.now()};
+    S.trips.push(rec); S.last = rec; S.booking = null; S.step = 'done';
+    render(true);
+  },
+  again() { S.step = 'pick'; S.from = S.car = S.to = null; render(true); map.flyToBounds(mosqueBounds, {padding: [30, 30], animate: !reduce, duration: .7}); },
+  fromhere() { const id = S.to; S.to = null; S.car = null; S.from = id; S.step = 'car'; render(true); },
+  reset() {
+    if (!resetArmed) { resetArmed = true; renderFoot(); return; }
+    resetArmed = false; S = fresh(); clearRoute(); render(true); map.fitBounds(mosqueBounds, {padding: [30, 30]});
+  }
+};
+document.querySelector('.panel').addEventListener('click', e => {
+  const b = e.target.closest('[data-act]'); if (!b) return;
+  if (b.dataset.act !== 'reset') resetArmed = false;
+  ACTS[b.dataset.act](b.dataset.id);
+  const panel = document.querySelector('.panel');
+  if (innerWidth <= 860 && !['filter', 'reset'].includes(b.dataset.act) && panel.getBoundingClientRect().top < 0) panel.scrollIntoView({block: 'start', behavior: reduce ? 'auto' : 'smooth'});
+});
+$('aboutBtn').addEventListener('click', () => { const d = $('about'); if (d.showModal) d.showModal(); else d.setAttribute('open', ''); });
+$('aboutClose').addEventListener('click', () => $('about').close ? $('about').close() : $('about').removeAttribute('open'));
+$('about').addEventListener('click', e => { if (e.target === $('about')) $('about').close(); });
+
+/* ---------- vector map ---------- */
+function dec(s) {
+  const out = []; let i = 0, la = 0, lo = 0;
+  while (i < s.length) {
+    let b, sh = 0, r = 0;
+    do { b = s.charCodeAt(i++) - 63; r |= (b & 31) << sh; sh += 5; } while (b >= 32);
+    la += r & 1 ? ~(r >> 1) : r >> 1; sh = 0; r = 0;
+    do { b = s.charCodeAt(i++) - 63; r |= (b & 31) << sh; sh += 5; } while (b >= 32);
+    lo += r & 1 ? ~(r >> 1) : r >> 1;
+    out.push([la / 1e5, lo / 1e5]);
+  }
+  return out;
+}
+async function getJSON(url, onBytes) {
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(url + ' ' + res.status);
+  if (!res.body || !res.body.getReader) return res.json();
+  const reader = res.body.getReader(), parts = []; let got = 0;
+  for (;;) { const {done, value} = await reader.read(); if (done) break; parts.push(value); got += value.length; onBytes && onBytes(got); }
+  return JSON.parse(await new Blob(parts).text());
+}
+const W = {m: [1.6, 2.2, 3, 4, 5, 6, 7], t: [1, 1.4, 2, 2.8, 3.6, 4.6, 5.6], s: [.6, .9, 1.3, 1.9, 2.6, 3.4, 4.2], q: [.4, .6, .9, 1.3, 1.8, 2.4, 3], r: [.3, .4, .5, .8, 1.2, 1.6, 2]};
+const OP = {m: 1, t: .95, s: .8, q: .6, r: .38};
+const roadLayers = {};
+const MAJOR = new Set(['Deira', 'Bur Dubai', 'Jumeirah 1', 'Downtown Dubai', 'Business Bay', 'Al Barsha', 'Dubai Marina', 'Palm Jumeirah', 'Al Quoz',
+  'Mirdif', 'Al Warqa', 'Nad Al Sheba', 'Dubai Hills', 'Al Qusais', 'International City', 'Dubai Silicon Oasis', 'Dubai Festival City', 'Umm Suqeim',
+  'Al Rashidiya', 'Al Karama', 'Al Satwa', 'Dubai International Airport', 'World Islands', 'Jumeirah Village Circle']);
+function styleRoads() {
+  const z = map.getZoom(), i = Math.max(0, Math.min(6, Math.round(z) - 11)), el = map.getContainer();
+  for (const [k, l] of Object.entries(roadLayers)) l.setStyle({weight: W[k][i]});
+  map.getPane('streets').style.display = z >= 13.5 ? '' : 'none';
+  el.classList.toggle('zl12', z >= 12); el.classList.toggle('zl13', z >= 13.25); el.classList.toggle('zl14', z >= 14);
+}
+async function drawMap() {
+  const loading = $('loading');
+  try {
+    const d = await getJSON('data/dubai-map.json', n => { loading.textContent = `Loading the Dubai map… ${Math.round(n / 1024)} KB`; });
+    const base = L.canvas({pane: 'base', padding: .3}), roads = L.canvas({pane: 'roads', padding: .3});
+    L.polygon(d.land.map(p => p.map(dec)), {renderer: base, stroke: false, fillColor: '#f2170d', fillOpacity: 1, interactive: false}).addTo(map);
+    L.polygon(d.water.map(p => p.map(dec)), {renderer: base, stroke: false, fillColor: '#0d0b0b', fillOpacity: 1, interactive: false}).addTo(map);
+    for (const k of ['q', 's', 't', 'm']) roadLayers[k] = L.polyline(d.roads[k].map(dec), {renderer: roads, color: '#0d0b0b', opacity: OP[k], weight: 1, interactive: false, lineCap: 'round', lineJoin: 'round'}).addTo(map);
+    for (const [name, lat, lon] of d.districts) {
+      const label = name === 'Dubai International Airport' ? 'DXB Airport' : name;
+      L.marker([lat, lon], {pane: 'labels', interactive: false, keyboard: false, icon: L.divIcon({className: '', iconSize: [0, 0], html: `<div class="dl${MAJOR.has(name) ? ' major' : ''}">${esc(label)}</div>`})}).addTo(map);
+    }
+    mapBounds = L.latLngBounds(d.bounds);
+    map.setMaxBounds(mapBounds.pad(.02));
+    fitMin(); styleRoads();
+    loading.hidden = true;
+    getJSON('data/dubai-streets.json').then(st => {
+      roadLayers.r = L.polyline(st.map(dec), {renderer: L.canvas({pane: 'streets', padding: .3}), color: '#0d0b0b', opacity: OP.r, weight: 1, interactive: false}).addTo(map);
+      styleRoads();
+    }).catch(() => {});
+  } catch (e) {
+    loading.textContent = 'The street map could not load. Mosques and cars still work.';
+    setTimeout(() => { loading.hidden = true; }, 2500);
+    map.getContainer().style.background = '#f2170d';
+  }
+}
+function fitMin() { if (!mapBounds) return; map.setMinZoom(Math.max(10, map.getBoundsZoom(mapBounds, true))); }
+map.on('zoomend', styleRoads);
+const ro = new ResizeObserver(() => { map.invalidateSize(); fitMin(); });
+ro.observe($('map'));
+
+/* ---------- boot ---------- */
+function start(d) {
+  S = d && d.v === 1 && d.fleet ? d : (load() || fresh());
+  if (S.step === 'drive' && !S.booking) S.step = 'pick';
+  if (S.step === 'done' && !S.last) S.step = 'pick';
+  if (['car', 'drop', 'confirm'].includes(S.step) && !S.from) S.step = 'pick';
+  if (['drop', 'confirm'].includes(S.step) && !S.car) S.step = 'car';
+  if (S.step === 'confirm' && !S.to) S.step = 'drop';
+  render();
+  if (S.from && S.to && ['confirm', 'drive'].includes(S.step)) fitPair();
+  else if (S.from && S.step === 'car') map.setView([MQ[S.from].lat, MQ[S.from].lon], 13.5);
+  drawMap();
+}
+const hot = window.claude && window.claude.hot;
+if (hot && hot.snapshot) hot.snapshot(() => S);
+if (hot && hot.ready) hot.ready(start); else start(hot && hot.data);
+}
+</script>
+</body>
+</html>
