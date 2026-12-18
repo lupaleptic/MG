@@ -8,6 +8,7 @@ Mosques across Dubai act as pick-up and drop-off points for MG cars:
 3. **Leave it**: park at the destination mosque. The car then shows up there for the next driver.
 
 The fleet covers seven models from MG Motor UAE's current range (MG RX9, HS, ZS, MG 7, GT, MG 4 EV, Cyberster) at 18 mosques, and you can filter the map by model.
+It runs as a one-screen dashboard in MG red: tonight's fleet figures and availability by model on the left (tap a model to filter the map), the map in the middle, and the booking panel on the right. On narrower screens the fleet and booking panels share one column as tabs. The campaign idea and credits open from "The idea" in the top bar.
 The fleet, availability, codes and bookings are simulated sample data. Progress is kept in the browser's `localStorage`.
 
 ## Run it
