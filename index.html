@@ -47,7 +47,7 @@ img{max-width:100%}
 .tabs{grid-area:tabs;display:none;gap:4px;padding:8px 12px;border-bottom:1px solid var(--bd);background:var(--sf)}
 .tabs button{flex:1;min-height:40px;border:1px solid transparent;border-radius:10px;background:none;color:var(--mu);font-weight:500;font-size:14px}
 .tabs button[aria-selected=true]{background:rgba(255,255,255,.07);border-color:var(--bd2);color:var(--tx)}
-.rail{grid-area:rail;display:flex;flex-direction:column;gap:16px;padding:14px 16px;overflow-y:auto;border-right:1px solid var(--bd);background:var(--sf)}
+.rail{grid-area:rail;display:flex;flex-direction:column;gap:14px;padding:14px 16px 12px;overflow:hidden;border-right:1px solid var(--bd);background:var(--sf)}
 .panel{grid-area:side;display:flex;flex-direction:column;overflow-y:auto;border-left:1px solid var(--bd);background:var(--sf)}
 .mapwrap{grid-area:map;position:relative;isolation:isolate;min-height:0}
 @media(max-width:1199px){
@@ -69,7 +69,8 @@ img{max-width:100%}
 .kpi b{display:block;margin:5px 0 2px;font:600 28px/1 var(--font);letter-spacing:-.03em;font-variant-numeric:tabular-nums}
 .kpi small{display:block;color:var(--mu);font-size:12.5px;line-height:1.3}
 .kpi.hot{border-color:rgba(253,47,51,.55);background:radial-gradient(ellipse at 0% 0%,rgba(253,47,51,.22),transparent 70%),rgba(255,255,255,.025)}
-.models{display:grid;gap:2px;margin:0 -6px}
+.msec{display:flex;flex-direction:column;flex:1;min-height:0}
+.models{display:grid;align-content:start;gap:2px;margin:0 -6px;padding-right:2px;overflow-y:auto;flex:1;min-height:0;scrollbar-width:thin}
 .mrow{display:grid;grid-template-columns:78px minmax(0,1fr) auto;align-items:center;gap:10px;width:100%;min-height:52px;padding:5px 6px;border:1px solid transparent;
   border-radius:12px;background:none;text-align:left}
 .mrow:hover{background:rgba(255,255,255,.04)}
@@ -82,7 +83,7 @@ img{max-width:100%}
 .mrow .bar{display:block;height:4px;margin-top:5px;border-radius:4px;background:rgba(255,255,255,.07)}
 .mrow .bar i{display:block;height:100%;border-radius:4px;background:var(--ac2)}
 .mrow .n{font-weight:600;font-size:15px;font-variant-numeric:tabular-nums;min-width:22px;text-align:right}
-.credit{margin:auto 0 0;color:var(--mu);font-size:12.5px;line-height:1.45}
+.credit{margin:0;color:var(--mu);font-size:12.5px;line-height:1.45}
 .credit button{padding:0;border:0;background:none;color:var(--mu2);text-decoration:underline;text-underline-offset:3px}
 
 /* map */
@@ -223,7 +224,7 @@ dialog::backdrop{background:rgba(5,4,4,.72)}
   </div>
   <aside class="rail" id="rail" aria-label="Fleet tonight">
     <section><h2>Tonight in Dubai</h2><div class="kpis" id="kpis"></div></section>
-    <section><h2>Available by model</h2><div class="models" id="models" role="group" aria-label="Show cars by model"></div></section>
+    <section class="msec"><h2>Available by model</h2><div class="models" id="models" role="group" aria-label="Show cars by model"></div></section>
     <p class="credit">Sample fleet. Car photos and specs © MG Motor, from mg-uae.com. <button type="button" data-act="about">About and credits</button></p>
   </aside>
   <section class="mapwrap" aria-label="Map">
@@ -287,35 +288,42 @@ const MQ = Object.fromEntries(MOSQUES.map(m => [m.id, m]));
 // h: headline spec and img: product photo, both from MG Motor UAE (mg-uae.com). col: colour for the fallback drawing.
 const MODELS = {
   rx9: {"n": "MG RX9", "k": "RX9", "t": "suv7", "b": "Large SUV", "s": 7, "p": "Petrol", "h": "Spacious 7-seat cabin", "l": "Room for the whole family, grandparents included.", "col": "#3f5641", "img": "assets/cars/mg-rx9.webp"},
+  rakan: {"n": "MG Rakan", "k": "Rakan", "t": "suv7", "b": "4x4 off-road SUV", "s": 7, "p": "Petrol", "h": "True 4x4, 250 hp", "l": "Seven seats and real 4x4, for the masjid out past the sand.", "col": "#55585c", "img": "assets/cars/mg-rakan.webp"},
   hs: {"n": "MG HS", "k": "HS", "t": "suv", "b": "Compact SUV", "s": 5, "p": "Petrol", "h": "2.0 Turbo engine", "l": "Easy to slot in when the mosque car park is full.", "col": "#1b1c1f", "img": "assets/cars/mg-hs.webp"},
+  hsh: {"n": "MG HS Hybrid+", "k": "HS Hybrid+", "t": "suv", "b": "Hybrid SUV", "s": 5, "p": "Hybrid", "h": "Up to 1,287 km range", "l": "A hybrid for thirty nights of driving to Taraweeh.", "col": "#2b8fd6", "img": "assets/cars/mg-hs-hybrid.webp"},
   zs: {"n": "MG ZS", "k": "ZS", "t": "suvs", "b": "Small SUV", "s": 5, "p": "Petrol", "h": "1.5 Turbo engine", "l": "Small and nimble for the busy streets around the masjid.", "col": "#b3121a", "img": "assets/cars/mg-zs.webp"},
+  one: {"n": "MG ONE", "k": "ONE", "t": "suvs", "b": "Compact SUV", "s": 5, "p": "Petrol", "h": "1.5 turbo, 168 hp", "l": "Bold looks for the late drive home after witr.", "col": "#22b5cf", "img": "assets/cars/mg-one.webp"},
   mg7: {"n": "MG 7", "k": "MG7", "t": "fast", "b": "Fastback sedan", "s": 5, "p": "Petrol", "h": "2.0 Turbo performance", "l": "Low, long and quiet on Sheikh Zayed Road.", "col": "#1f6e5a", "img": "assets/cars/mg-7.webp"},
+  mg8: {"n": "MG 8 PHEV", "k": "MG8", "t": "sedan", "b": "Plug-in hybrid sedan", "s": 5, "p": "Plug-in hybrid", "h": "Up to 1,655 km range", "l": "Electric on the short run to the masjid, with a lounge for a back seat.", "col": "#c9cacc", "img": "assets/cars/mg-8-phev.webp"},
   gt: {"n": "MG GT", "k": "GT", "t": "sedan", "b": "Sedan", "s": 5, "p": "Petrol", "h": "1.5T engine", "l": "A sensible sedan for the nightly run.", "col": "#b3121a", "img": "assets/cars/mg-gt.webp"},
+  mg5: {"n": "MG 5", "k": "MG5", "t": "sedan", "b": "Sedan", "s": 5, "p": "Petrol", "h": "10.25-inch touchscreen", "l": "Comfortable and simple, for the drive you make every night.", "col": "#c9cacc", "img": "assets/cars/mg-5.webp"},
+  mg3: {"n": "MG 3", "k": "MG3", "t": "hatch", "b": "City hatchback", "s": 5, "p": "Petrol", "h": "1.5 L efficient engine", "l": "A lively little hatch for short hops between masjids.", "col": "#1f63c7", "img": "assets/cars/mg-3.webp"},
   mg4: {"n": "MG 4 EV", "k": "MG4", "t": "hatch", "b": "Electric hatchback", "s": 5, "p": "Electric", "h": "Up to 530 km range", "l": "Arrive in silence. Fully electric.", "col": "#e5892c", "img": "assets/cars/mg-4-ev.webp"},
   cyb: {"n": "MG Cyberster", "k": "Cyberster", "t": "road", "b": "Electric roadster", "s": 2, "p": "Electric", "h": "0–100 km/h in 3.2 s", "l": "Two seats, roof down, for the suhoor run.", "col": "#c4170f", "img": "assets/cars/mg-cyberster.webp"}
 };
 
 // Starting fleet: which models wait at which mosque tonight (sample data).
 const PLAN = {
-  jumeirah: ["rx9", "mg7", "cyb"],
-  grand: ["rx9", "zs"],
-  tajer: ["hs", "rx9", "gt"],
-  futtaim: ["rx9", "zs"],
-  horalanz: ["gt"],
-  satwa: ["zs", "rx9"],
-  tariq: ["mg7", "hs"],
-  farooq: ["rx9", "rx9", "mg4", "hs"],
-  fattan: ["gt", "mg4"],
-  quoz: [],
-  salam: ["rx9", "hs"],
-  ehills: ["cyb", "rx9"],
-  rahim: ["cyb", "mg7", "zs"],
-  nadsheba: ["rx9", "mg7"],
-  dso: ["mg4", "zs"],
-  warqa: ["rx9", "zs"],
-  mirdif: ["hs", "rx9", "mg4"],
-  rashidiya: ["rx9", "hs", "gt"]
+  jumeirah: ["rx9", "rakan", "zs", "mg7", "mg8", "gt", "mg5", "cyb"],
+  grand: ["hs", "hsh", "zs", "one", "mg7", "mg8", "mg3", "mg4"],
+  tajer: ["rx9", "rakan", "hsh", "one", "mg4", "cyb"],
+  futtaim: ["hs", "zs", "one", "gt", "mg5", "mg3", "cyb"],
+  horalanz: ["rx9", "rakan", "hs", "mg7", "gt", "mg4"],
+  satwa: ["hs", "hsh", "zs", "mg8", "mg5", "mg3", "mg4"],
+  tariq: ["rx9", "mg7", "mg8", "gt", "mg5", "mg3"],
+  farooq: ["rx9", "rakan", "hs", "hsh", "one", "mg7", "gt", "cyb"],
+  fattan: ["hsh", "zs", "one", "mg8", "mg5", "cyb"],
+  quoz: ["rakan", "zs", "one", "mg7", "mg3", "mg4"],
+  salam: ["rx9", "rakan", "mg8", "mg5", "mg3", "mg4"],
+  ehills: ["rx9", "rakan", "hs", "hsh", "one", "gt", "cyb"],
+  rahim: ["hs", "hsh", "zs", "mg8", "gt", "mg3", "mg4", "cyb"],
+  nadsheba: ["rakan", "mg7", "mg5", "mg3", "mg4", "cyb"],
+  dso: ["rx9", "hs", "hsh", "one", "mg7", "mg8", "mg5"],
+  warqa: ["rakan", "hsh", "zs", "mg8", "gt", "mg3"],
+  mirdif: ["rx9", "hs", "zs", "mg7", "gt", "mg4", "cyb"],
+  rashidiya: ["rakan", "hsh", "one", "gt", "mg5", "mg4", "cyb"]
 };
+const PV = 2; // bump whenever PLAN or MODELS change, so a saved demo restocks with the new fleet
 
 /* ---------- helpers ---------- */
 const $ = id => document.getElementById(id);
@@ -343,7 +351,7 @@ function freshFleet() {
   }
   return fleet;
 }
-const fresh = () => ({v: 1, step: 'pick', from: null, car: null, to: null, filter: 'all', fleet: freshFleet(), trips: [], booking: null, last: null});
+const fresh = () => ({v: 1, pv: PV, step: 'pick', from: null, car: null, to: null, filter: 'all', fleet: freshFleet(), trips: [], booking: null, last: null});
 
 /* ---------- car pictures ---------- */
 const TYPES = { // side profiles, facing right; x0/x1 tail/nose, rt roof, rd rear roof drop, rf/wb windscreen top/base, hy hood
@@ -465,7 +473,7 @@ function renderPins() {
 /* ---------- panel ---------- */
 function mosqueRow(m, right, act = 'from') {
   const models = [...new Set(carsAt(m.id, 'all').map(id => MODELS[S.fleet[id].m].k))];
-  const sub = act === 'from' ? m.area + (models.length ? ' · ' + models.join(', ') : ' · no cars tonight') : m.area;
+  const sub = act === 'from' ? m.area + (models.length ? ' · ' + models.slice(0, 4).join(', ') + (models.length > 4 ? ` +${models.length - 4} more` : '') : ' · no cars tonight') : m.area;
   return `<li><button class="row" type="button" data-act="${act}" data-id="${m.id}"><span><b>${esc(m.name)}</b><small>${esc(sub)}</small></span>${right}</button></li>`;
 }
 
@@ -709,7 +717,7 @@ ro.observe($('map'));
 /* ---------- boot ---------- */
 function start(d) {
   S = d && d.v === 1 && d.fleet ? d : (load() || fresh());
-  if (Object.values(S.fleet).some(c => !MODELS[c.m])) { S.fleet = freshFleet(); S.booking = null; S.last = null; S.step = 'pick'; S.from = S.car = S.to = null; }
+  if (S.pv !== PV || Object.values(S.fleet).some(c => !MODELS[c.m])) { S.pv = PV; S.fleet = freshFleet(); S.booking = null; S.last = null; S.step = 'pick'; S.from = S.car = S.to = null; }
   if (S.filter !== 'all' && !MODELS[S.filter]) S.filter = 'all';
   if (S.step === 'drive' && !(S.booking && S.fleet[S.booking.car])) { S.booking = null; S.step = 'pick'; }
   if (S.step === 'done' && !(S.last && S.fleet[S.last.car])) S.step = 'pick';
