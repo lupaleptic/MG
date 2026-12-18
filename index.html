@@ -4,208 +4,339 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The Unofficial Test Drive</title>
-<meta name="claude:search" content="An interactive campaign prototype for The Unofficial Test Drive: a map of Dubai mosques where you tap a mosque to see which MG cars are parked there, pick one, choose another mosque for Taraweeh and book a one-way test drive. Bold red-and-black poster look with a red city map on a black sea and drawn car illustrations. Works like a one-way car-sharing app.">
+<meta name="claude:search" content="An interactive campaign prototype for The Unofficial Test Drive: a dark map of Dubai mosques where you tap a mosque to see which MG cars are parked there, shown with official MG product photos (RX9, HS, ZS, MG 7, GT, MG 4 EV, Cyberster), pick one, choose another mosque for Taraweeh and book a one-way test drive. Sleek dark product-page look with glowing indigo accents, glass panels and a framed app window, followed by how-it-works, fleet and idea sections. Works like a one-way car-sharing app.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Instrument+Serif:ital@0;1&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <style>
-:root{color-scheme:dark;--red:#f2170d;--ink:#0d0b0b;--card:#1f1a19;--line:#3a3130;--mute:#bdb3b1;--white:#fff;
-  --cond:'Archivo',system-ui,sans-serif;--serif:'Instrument Serif',Georgia,serif}
+:root{color-scheme:dark;--bg:#08090a;--bd:rgba(255,255,255,.08);--bd2:rgba(255,255,255,.14);--tx:#f7f8f8;--mu:#8a8f98;--mu2:#b4bcd0;
+  --ac:#5e6ad2;--ac2:#828fff;--ac3:#a5b0ff;--font:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
 :root[data-theme=light]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-html,body{height:100%;margin:0}
-body{background:var(--ink);color:var(--white);font:16px/1.5 var(--cond);display:flex;flex-direction:column;overflow:hidden}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;color:var(--tx);font:16px/1.6 var(--font);overflow-x:clip;-webkit-font-smoothing:antialiased;
+  background:radial-gradient(ellipse 70% 520px at 50% -80px,rgba(94,106,210,.26),transparent 70%),var(--bg)}
+a{color:inherit}
 button{font:inherit;color:inherit;cursor:pointer}
-button:focus-visible,a:focus-visible{outline:3px solid var(--white);outline-offset:2px}
-.leaflet-marker-icon:focus{outline:none}.leaflet-marker-icon:focus-visible .pin{outline:3px solid var(--white);outline-offset:2px}
+:focus-visible{outline:2px solid var(--ac3);outline-offset:2px}
+.grad{background:linear-gradient(180deg,#fff 25%,#9ea4b8);-webkit-background-clip:text;background-clip:text;color:transparent}
 
-/* header */
-.top{flex:none;background:var(--red);color:var(--ink);display:flex;align-items:center;gap:16px 28px;flex-wrap:wrap;
-  padding:10px max(16px,2vw) 12px}
-.brand{flex:1 1 420px}
-h1{margin:0;font:900 clamp(30px,4.2vw,52px)/1 var(--cond);font-stretch:62%;text-transform:uppercase;letter-spacing:-.01em}
-h1 em{font:italic 400 1.04em/1 var(--serif);text-transform:uppercase;letter-spacing:-.02em;font-stretch:normal}
-.sub{margin:4px 0 0;font:700 15px/1.2 var(--cond);font-stretch:90%}
-.steps{display:flex;gap:6px;margin:0;padding:0;list-style:none}
-.steps li{display:flex;align-items:center;gap:8px;padding:8px 14px 8px 12px;background:transparent;border:2px solid var(--ink);
-  font:800 16px/1 var(--cond);font-stretch:75%;text-transform:uppercase;clip-path:polygon(0 0,calc(100% - 10px) 0,100% 50%,calc(100% - 10px) 100%,0 100%)}
-.steps li.on{background:var(--ink);color:var(--red)}
-.steps li.past{opacity:.55}
-.proto{display:inline-block;margin-left:6px;padding:2px 7px;background:var(--ink);color:var(--red);font-size:13px;font-stretch:80%;vertical-align:1px}
-.ghost{background:none;border:2px solid var(--ink);color:var(--ink);font:800 15px/1 var(--cond);font-stretch:75%;text-transform:uppercase;
-  padding:0 14px;min-height:44px}
-.ghost:hover{background:var(--ink);color:var(--red)}
+/* nav */
+.nav{position:sticky;top:0;z-index:1000;display:flex;align-items:center;gap:24px;height:60px;padding:0 max(16px,4vw);
+  background:rgba(8,9,10,.74);backdrop-filter:saturate(170%) blur(14px);-webkit-backdrop-filter:saturate(170%) blur(14px);border-bottom:1px solid var(--bd)}
+.mark{display:flex;align-items:center;gap:10px;text-decoration:none;font-weight:600;font-size:15px;letter-spacing:-.01em;white-space:nowrap}
+.moon{flex:none;width:18px;height:18px;border-radius:50%;background:#0b0c12;box-shadow:inset -4px 2px 0 -1px #e8ebff,0 0 14px rgba(130,143,255,.55)}
+.links{display:flex;gap:26px;margin:0 auto}
+.links a{color:var(--mu);text-decoration:none;font-size:14px}
+.links a:hover{color:var(--tx)}
+.pill{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 20px;border-radius:999px;border:1px solid var(--bd2);
+  background:rgba(255,255,255,.04);color:var(--tx);font:500 15px var(--font);text-decoration:none;white-space:nowrap}
+.pill:hover{background:rgba(255,255,255,.09)}
+.pill.pri{background:var(--ac);border-color:rgba(255,255,255,.2);box-shadow:0 0 0 1px rgba(94,106,210,.35),0 8px 30px rgba(94,106,210,.35)}
+.pill.pri:hover{background:#6b77e0}
+.nav .pill{min-height:40px;padding:0 16px;font-size:14px}
+@media(max-width:780px){.links{display:none}.nav .pill{margin-left:auto}}
 
-/* layout */
-.app{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 430px}
-.mapwrap{position:relative;min-height:0}
-#map{position:absolute;inset:0;background:var(--ink)}
-.panel{overflow-y:auto;background:var(--ink);border-left:3px solid var(--red);display:flex;flex-direction:column}
-.pbody{padding:20px 20px 8px;flex:1}
-.pfoot{padding:14px 20px 18px;border-top:1px solid var(--line);color:var(--mute);font-size:13px}
-@media(max-width:860px){
-  html,body{height:auto}
-  body{display:block;overflow:visible}
-  .app{grid-template-columns:minmax(0,1fr);grid-template-rows:min(56vh,520px) auto}
-  .panel{border-left:0;border-top:3px solid var(--red);overflow:visible}
-  .top{padding-block:8px 10px}
-  .steps li{font-size:14px;padding:6px 12px 6px 9px}
-}
+/* hero */
+.hero{text-align:center;padding:clamp(28px,4.5vw,56px) 16px clamp(24px,3.5vw,40px);max-width:920px;margin:0 auto}
+.orb{position:relative;width:clamp(92px,10vw,128px);aspect-ratio:1;margin:0 auto 22px;border-radius:50%;overflow:hidden;
+  background:radial-gradient(circle at 38% 34%,#1d2036,#0a0b10 64%);
+  box-shadow:inset -15px 9px 0 -4px #e9ecff,inset -30px 18px 44px rgba(130,143,255,.55),0 0 110px 8px rgba(94,106,210,.32)}
+.orb::after{content:'';position:absolute;inset:0;background:repeating-linear-gradient(-35deg,rgba(255,255,255,.06) 0 1px,transparent 1px 9px);
+  -webkit-mask:radial-gradient(circle at 78% 30%,#000 15%,transparent 62%);mask:radial-gradient(circle at 78% 30%,#000 15%,transparent 62%)}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;margin:0 0 18px;padding:5px 14px;border:1px solid var(--bd2);border-radius:999px;
+  background:rgba(255,255,255,.03);color:var(--mu2);font-size:13px}
+h1{margin:0;font:600 clamp(42px,6.6vw,78px)/1.02 var(--font);letter-spacing:-.045em}
+.intro{max-width:620px;margin:16px auto 24px;color:var(--mu2);font-size:clamp(16px,1.6vw,19px);line-height:1.55}
+.ctas{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+
+/* app window */
+.appsec{position:relative;max-width:1360px;margin:0 auto;padding:0 max(12px,3vw)}
+.appsec::before{content:'';position:absolute;z-index:-1;left:8%;right:8%;top:-40px;height:420px;pointer-events:none;
+  background:radial-gradient(ellipse at center,rgba(94,106,210,.30),transparent 68%)}
+.win{border:1px solid var(--bd2);border-radius:18px;overflow:hidden;background:linear-gradient(180deg,#121319,#0b0c10);
+  box-shadow:0 0 0 1px rgba(0,0,0,.6),0 40px 120px rgba(0,0,0,.55),0 0 90px rgba(94,106,210,.14)}
+.wbar{display:flex;align-items:center;gap:12px;min-height:52px;padding:8px 16px;border-bottom:1px solid var(--bd);font-size:13px;color:var(--mu)}
+.live{display:flex;align-items:center;gap:8px;white-space:nowrap}
+.live i{width:7px;height:7px;border-radius:50%;background:var(--ac3);box-shadow:0 0 10px var(--ac2)}
+.steps{display:flex;gap:2px;margin:0 auto;padding:3px;list-style:none;background:rgba(255,255,255,.035);border:1px solid var(--bd);border-radius:999px}
+.steps li{padding:5px 14px;border-radius:999px;font-weight:500;white-space:nowrap}
+.steps li.on{background:rgba(255,255,255,.1);color:var(--tx);box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
+.steps li.past{color:var(--mu2)}
+.tagp{white-space:nowrap}
+@media(max-width:640px){.live,.tagp{display:none}}
+.wbody{display:grid;grid-template-columns:minmax(0,1fr) 400px;height:min(780px,calc(100vh - 150px));min-height:560px}
+.mapwrap{position:relative;isolation:isolate;min-height:0}
+#map{position:absolute;inset:0;background:#060709}
+.panel{display:flex;flex-direction:column;overflow-y:auto;border-left:1px solid var(--bd);background:rgba(10,11,14,.92)}
+.pbody{padding:20px;flex:1}
+.pfoot{padding:14px 20px 18px;border-top:1px solid var(--bd);color:var(--mu);font-size:13px;line-height:1.5}
+@media(max-width:900px){.wbody{grid-template-columns:minmax(0,1fr);height:auto;min-height:0}.mapwrap{height:min(58vh,520px)}
+  .panel{border-left:0;border-top:1px solid var(--bd);overflow:visible}}
 
 /* map chrome */
-.hint{position:absolute;z-index:800;top:12px;left:50%;transform:translateX(-50%);max-width:calc(100% - 32px);
-  background:var(--ink);color:var(--white);padding:8px 14px;font:700 14px/1.2 var(--cond);text-align:center;pointer-events:none;
-  box-shadow:0 0 0 2px var(--white)}
+.hint{position:absolute;z-index:800;top:14px;left:50%;transform:translateX(-50%);max-width:calc(100% - 32px);padding:7px 14px;border-radius:999px;
+  background:rgba(14,15,20,.86);border:1px solid var(--bd2);color:var(--tx);font:500 13px/1.3 var(--font);text-align:center;pointer-events:none}
 .hint:empty{display:none}
-.loading{position:absolute;z-index:900;inset:0;display:grid;place-items:center;color:var(--white);font:800 18px var(--cond);
-  font-stretch:75%;text-transform:uppercase;background:var(--ink)}
+.loading{position:absolute;z-index:900;inset:0;display:grid;place-items:center;background:#060709;color:var(--mu2);font-size:14px}
 .loading[hidden]{display:none}
-.leaflet-container{background:var(--ink);font-family:var(--cond)}
-.leaflet-control-attribution{background:rgba(13,11,11,.85)!important;color:#d8cfcd!important;font-size:11px}
-.leaflet-control-attribution a{color:#fff!important}
-.leaflet-bar a{background:var(--ink)!important;color:#fff!important;border-color:var(--line)!important;width:40px!important;height:40px!important;line-height:40px!important}
-
-/* district labels */
-.dl{font:700 12px/1 var(--cond);font-stretch:80%;color:rgba(13,11,11,.72);white-space:nowrap;transform:translate(-50%,-50%);
-  text-shadow:0 0 3px var(--red),0 0 3px var(--red),0 0 6px var(--red);display:none;pointer-events:none;text-transform:uppercase;letter-spacing:.04em}
+.leaflet-container{background:#060709;font-family:var(--font)}
+.leaflet-control-attribution{background:rgba(8,9,10,.8)!important;color:var(--mu)!important;font-size:11px}
+.leaflet-control-attribution a{color:var(--mu2)!important}
+.leaflet-bar{border:1px solid var(--bd2)!important;border-radius:10px!important;overflow:hidden;box-shadow:none!important}
+.leaflet-bar a{background:rgba(14,15,20,.9)!important;color:var(--tx)!important;border-color:var(--bd)!important;width:40px!important;height:40px!important;line-height:40px!important}
+.dl{font:500 11.5px/1 var(--font);color:#5d6273;white-space:nowrap;transform:translate(-50%,-50%);display:none;pointer-events:none;
+  text-shadow:0 0 4px #060709,0 0 2px #060709}
 .zl12 .dl.major,.zl14 .dl{display:block}
-
-/* mosque pins */
-.mq::before{content:'';position:absolute;left:-5px;top:-5px;width:10px;height:10px;border-radius:50%;background:var(--ink);border:2px solid #fff}
-.pin{position:absolute;left:0;bottom:10px;transform:translateX(-50%);display:flex;align-items:center;gap:5px;padding:5px 9px 5px 7px;
-  background:var(--ink);color:#fff;border-radius:999px;font:800 14px/1 var(--cond);white-space:nowrap;box-shadow:0 3px 0 rgba(0,0,0,.3)}
-.pin::after{content:'';position:absolute;left:50%;bottom:-6px;margin-left:-6px;border:6px solid transparent;border-top-color:var(--ink);border-bottom:0}
-.pin svg{width:16px;height:16px;fill:currentColor;flex:none}
-.pin.zero{opacity:.55}
-.pin.lit,.pin.from,.pin.to{background:#fff;color:var(--ink)}
-.pin.lit::after,.pin.from::after,.pin.to::after{border-top-color:#fff}
-.pin.from{box-shadow:0 0 0 3px var(--ink)}
-.pin.to{box-shadow:0 0 0 3px var(--ink);padding:7px 11px 7px 9px;font-size:15px}
-.pin.dim{opacity:.5}
-.pl{position:absolute;left:0;top:9px;transform:translateX(-50%);font:800 13px/1.1 var(--cond);font-stretch:80%;color:var(--ink);white-space:nowrap;
-  display:none;text-shadow:0 0 3px var(--red),0 0 3px var(--red),0 0 5px var(--red)}
-.zl13 .pl,.mq.named .pl{display:block}
-.mq:hover .pl{display:block}
-.cardot{width:18px;height:18px;margin:-9px 0 0 -9px;border-radius:50%;background:#fff;border:5px solid var(--ink);box-shadow:0 0 0 3px #fff}
+.mq::before{content:'';position:absolute;left:-4px;top:-4px;width:8px;height:8px;border-radius:50%;background:var(--ac3);
+  box-shadow:0 0 0 3px rgba(94,106,210,.35),0 0 12px rgba(130,143,255,.9)}
+.leaflet-marker-icon:focus{outline:none}
+.leaflet-marker-icon:focus-visible .pin{outline:2px solid var(--ac3);outline-offset:3px}
+.pin{position:absolute;left:0;bottom:10px;transform:translateX(-50%);display:flex;align-items:center;gap:5px;padding:4px 9px 4px 6px;
+  background:rgba(16,17,23,.94);border:1px solid rgba(255,255,255,.16);border-radius:999px;color:var(--tx);font:600 13px/1.2 var(--font);
+  white-space:nowrap;box-shadow:0 4px 14px rgba(0,0,0,.5);font-variant-numeric:tabular-nums}
+.pin svg{width:14px;height:14px;fill:var(--ac3);flex:none}
+.pin.zero{opacity:.5}
+.pin.lit{border-color:rgba(130,143,255,.7)}
+.pin.from{background:var(--ac);border-color:var(--ac3);box-shadow:0 0 0 4px rgba(94,106,210,.25),0 0 28px rgba(94,106,210,.7)}
+.pin.from svg{fill:#fff}
+.pin.to{background:var(--tx);border-color:#fff;color:#0b0c10;padding:5px 11px 5px 8px;box-shadow:0 0 30px rgba(255,255,255,.35)}
+.pin.to svg{fill:var(--ac)}
+.pin.dim{opacity:.4}
+.pl{position:absolute;left:0;top:9px;transform:translateX(-50%);font:500 12px/1.1 var(--font);color:#c9cdd8;white-space:nowrap;display:none;
+  text-shadow:0 0 4px #060709,0 0 3px #060709,0 0 2px #060709}
+.zl13 .pl,.mq.named .pl,.mq:hover .pl{display:block}
+.cardot{width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:#fff;box-shadow:0 0 0 4px rgba(130,143,255,.5),0 0 20px var(--ac3)}
 
 /* panel content */
-h2{margin:0 0 6px;font:900 34px/1.02 var(--cond);font-stretch:62%;text-transform:uppercase}
-h3{margin:0;font:900 24px/1 var(--cond);font-stretch:70%;text-transform:uppercase}
-.lede{margin:0 0 16px;color:var(--mute)}
-.meta{margin:0 0 14px;color:var(--mute);font-weight:600}
-.back{background:none;border:0;padding:0;min-height:44px;color:var(--white);font:700 15px var(--cond);display:inline-flex;align-items:center;gap:6px;text-decoration:underline;text-underline-offset:3px}
-.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 12px;margin:0 -2px 6px;scrollbar-width:thin}
-.chip{flex:none;min-height:44px;padding:0 14px;border:2px solid var(--line);background:none;font:800 14px/1 var(--cond);font-stretch:80%;text-transform:uppercase;white-space:nowrap}
-.chip[aria-pressed=true]{background:var(--red);border-color:var(--red);color:var(--ink)}
-.list{list-style:none;margin:0;padding:0}
-.list li+li{border-top:1px solid var(--line)}
-.row{width:100%;display:flex;align-items:center;gap:12px;padding:12px 2px;background:none;border:0;text-align:left;min-height:60px}
-.row:hover b{text-decoration:underline;text-underline-offset:3px}
+.panel h2{margin:0 0 6px;font:600 24px/1.2 var(--font);letter-spacing:-.025em}
+.lede{margin:0 0 16px;color:var(--mu);font-size:15px}
+.meta{margin:0 0 14px;color:var(--mu);font-size:15px}
+.back{display:inline-flex;align-items:center;gap:6px;min-height:40px;margin:-6px 0 4px;padding:0;border:0;background:none;color:var(--mu2);font-size:14px}
+.back:hover{color:var(--tx)}
+.chips{display:flex;gap:6px;overflow-x:auto;margin:0 -20px 10px;padding:2px 20px 10px;scrollbar-width:none}
+.chip{flex:none;min-height:36px;padding:0 13px;border-radius:999px;border:1px solid var(--bd2);background:rgba(255,255,255,.03);font-size:13px;font-weight:500;color:var(--mu2);white-space:nowrap}
+.chip:hover{color:var(--tx)}
+.chip[aria-pressed=true]{background:rgba(94,106,210,.2);border-color:var(--ac);color:#fff}
+.list{list-style:none;margin:0 -10px;padding:0}
+.row{width:100%;display:flex;align-items:center;gap:12px;padding:10px;border:0;border-radius:10px;background:none;text-align:left;min-height:56px}
+.row:hover{background:rgba(255,255,255,.04)}
 .row span:first-child{flex:1}
-.row b{display:block;font:800 18px/1.15 var(--cond);font-stretch:85%}
-.row small{display:block;color:var(--mute);font-size:14px;margin-top:2px}
-.ct{flex:none;min-width:40px;padding:6px 8px;text-align:center;background:var(--red);color:var(--ink);font:900 17px/1 var(--cond)}
-.ct.zero{background:none;color:var(--mute);box-shadow:inset 0 0 0 2px var(--line)}
-.ct.km{background:none;color:#fff;box-shadow:inset 0 0 0 2px #fff;font-size:15px;min-width:64px}
+.row b{display:block;font-weight:500;font-size:15px;line-height:1.3}
+.row small{display:block;color:var(--mu);font-size:13px;margin-top:2px}
+.ct{flex:none;min-width:34px;padding:3px 9px;border-radius:999px;text-align:center;font:600 13px/1.4 var(--font);font-variant-numeric:tabular-nums;
+  background:rgba(94,106,210,.16);border:1px solid rgba(94,106,210,.5);color:#c3c9ff}
+.ct.zero{background:none;border-color:var(--bd);color:var(--mu)}
+.ct.km{background:none;border-color:var(--bd2);color:var(--mu2);font-weight:500}
 .cars{display:grid;gap:12px}
-.car{background:var(--card);display:grid;grid-template-columns:minmax(0,1fr);overflow:hidden}
-.car .stage{background:linear-gradient(#2a2322,#2a2322 62%,#151111 62%);padding:10px 16px 0}
-.art{display:block;width:100%;height:auto}
-.car .info{padding:12px 16px 16px;display:grid;gap:6px}
-.spec{margin:0;font-weight:700;font-stretch:90%}
-.line{margin:0;color:var(--mute);font-size:15px}
-.fuel{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--mute)}
-.fuel i{flex:1;height:6px;background:var(--line);position:relative}
-.fuel i b{position:absolute;inset:0 auto 0 0;background:#fff}
-.btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:50px;padding:0 18px;border:0;background:var(--red);color:var(--ink);
-  font:900 19px/1 var(--cond);font-stretch:75%;text-transform:uppercase}
-.btn:hover{background:#ff3b2f}
-.btn.alt{background:none;color:#fff;box-shadow:inset 0 0 0 2px #fff}
-.btn.alt:hover{background:#fff;color:var(--ink)}
+.car{border:1px solid var(--bd);border-radius:14px;overflow:hidden;background:linear-gradient(180deg,rgba(255,255,255,.04),rgba(255,255,255,.015))}
+.stage{position:relative;display:grid;place-items:center;height:150px;padding:12px 16px 18px;
+  background:radial-gradient(ellipse 50% 62% at 50% 52%,rgba(214,220,255,.10),transparent 72%),
+    radial-gradient(ellipse 65% 55% at 50% 100%,rgba(94,106,210,.32),transparent 72%),linear-gradient(180deg,#191b24,#0c0d11)}
+.stage::after{content:'';position:absolute;left:12%;right:12%;bottom:22px;height:1px;background:linear-gradient(90deg,transparent,rgba(165,176,255,.35),transparent)}
+.stage>*{position:relative;z-index:1}
+.photo{display:block;max-width:94%;max-height:100%;object-fit:contain;filter:drop-shadow(0 10px 10px rgba(0,0,0,.45))}
+.art{display:block;width:88%;height:auto}
+.info{padding:14px 16px 16px}
+.car h3,.fc h3{margin:0;font:600 18px/1.25 var(--font);letter-spacing:-.015em}
+.spec{margin:2px 0 0;color:var(--mu2);font-size:14px}
+.hl{margin:0 0 6px;color:var(--ac3);font:500 12.5px/1.3 var(--font);letter-spacing:.01em}
+.line{margin:6px 0 12px;color:var(--mu);font-size:14px}
+.fuel{display:flex;align-items:center;gap:10px;margin:0 0 14px;color:var(--mu);font-size:12.5px;font-variant-numeric:tabular-nums}
+.fuel i{flex:1;height:4px;border-radius:4px;background:rgba(255,255,255,.08);position:relative;overflow:hidden}
+.fuel i b{position:absolute;inset:0 auto 0 0;border-radius:4px;background:linear-gradient(90deg,var(--ac),var(--ac3))}
+.btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid rgba(255,255,255,.16);
+  background:var(--ac);color:#fff;font:500 15px var(--font);box-shadow:0 6px 24px rgba(94,106,210,.28)}
+.btn:hover{background:#6b77e0}
+.btn.alt{background:rgba(255,255,255,.04);border-color:var(--bd2);box-shadow:none}
+.btn.alt:hover{background:rgba(255,255,255,.09)}
 .btn+.btn{margin-top:10px}
-.note{background:var(--card);padding:12px 14px;margin:0 0 14px;font-size:15px}
-.note button{background:none;border:0;padding:0;color:#fff;text-decoration:underline;font-weight:700}
-.mini{display:flex;gap:12px;align-items:center;background:var(--card);padding:8px 12px;margin:0 0 16px}
-.mini svg{width:96px;flex:none}
-.mini b{display:block;font:900 18px/1 var(--cond);font-stretch:75%;text-transform:uppercase}
-.mini small{color:var(--mute);font-size:14px}
-.route{display:grid;grid-template-columns:20px minmax(0,1fr);gap:0 12px;margin:16px 0}
-.route i{grid-row:span 1;width:12px;height:12px;margin:6px 4px 0;border-radius:50%;background:#fff}
-.route i.to{background:var(--red);box-shadow:0 0 0 3px #fff}
-.route .bar{width:2px;height:22px;margin:2px 9px;background:repeating-linear-gradient(#fff 0 4px,transparent 4px 8px)}
-.route p{margin:0;font:800 19px/1.2 var(--cond);font-stretch:85%}
-.route small{display:block;color:var(--mute);font:500 14px var(--cond)}
-.facts{display:flex;gap:10px;margin:0 0 16px}
-.facts div{flex:1;background:var(--card);padding:10px 12px}
-.facts b{display:block;font:900 30px/1 var(--cond);font-stretch:70%}
-.facts span{color:var(--mute);font-size:13px}
-.pass{background:var(--red);color:var(--ink);padding:16px 18px;margin:0 0 16px}
-.pass span{font:800 14px var(--cond);text-transform:uppercase;font-stretch:80%}
-.pass strong{display:block;font:900 64px/1 var(--cond);font-stretch:70%;letter-spacing:.06em;margin:4px 0}
-.pass p{margin:0;font-weight:700}
-.tally{display:flex;gap:10px;margin:18px 0}
-.tally div{flex:1;border:2px solid var(--red);padding:12px}
-.tally b{display:block;font:900 44px/1 var(--cond);font-stretch:70%;color:var(--red)}
-.tally span{font-size:14px;color:var(--mute)}
-.fine{margin:8px 0 0}
-.fine a{color:#fff}
-.reset{background:none;border:0;padding:0;min-height:32px;color:#fff;text-decoration:underline;font-size:13px}
+.note{margin:0 0 14px;padding:12px 14px;border:1px solid var(--bd);border-radius:12px;background:rgba(255,255,255,.03);font-size:14px;color:var(--mu2)}
+.note button{padding:0;border:0;background:none;color:var(--ac3);font-weight:500}
+.mini{display:flex;gap:12px;align-items:center;margin:0 0 16px;padding:8px 12px 8px 8px;border:1px solid var(--bd);border-radius:12px;background:rgba(255,255,255,.03)}
+.mini .stage{flex:none;width:96px;height:56px;padding:4px;border-radius:8px}
+.mini .stage::after{bottom:8px}
+.mini b{display:block;font-weight:600;font-size:15px}
+.mini small{color:var(--mu);font-size:13px}
+.route{display:grid;grid-template-columns:20px minmax(0,1fr);gap:0 10px;margin:16px 0}
+.route i{width:10px;height:10px;margin:6px 5px 0;border-radius:50%;background:var(--ac3);box-shadow:0 0 10px var(--ac2)}
+.route i.to{background:#fff;box-shadow:0 0 10px rgba(255,255,255,.6)}
+.route .bar{width:1px;height:20px;margin:2px 9.5px;background:linear-gradient(var(--ac3),#fff)}
+.route p{margin:0;font-weight:500;font-size:15px;line-height:1.35}
+.route small{display:block;color:var(--mu);font-size:13px;font-weight:400}
+.facts,.tally{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 16px}
+.tally{grid-template-columns:repeat(2,minmax(0,1fr));margin:16px 0}
+.facts div,.tally div{padding:12px;border:1px solid var(--bd);border-radius:12px;background:rgba(255,255,255,.03)}
+.facts b,.tally b{display:block;font:600 22px/1.15 var(--font);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.tally b{font-size:34px}
+.facts span,.tally span{color:var(--mu);font-size:12.5px;line-height:1.35;display:block;margin-top:2px}
+.pass{margin:0 0 18px;padding:18px;border-radius:16px;border:1px solid rgba(130,143,255,.38);
+  background:radial-gradient(ellipse at 0% 0%,rgba(130,143,255,.32),transparent 60%),linear-gradient(180deg,#1a1c2c,#111219);box-shadow:0 0 40px rgba(94,106,210,.22)}
+.pass span{color:var(--mu2);font-size:13px}
+.pass strong{display:block;margin:4px 0 8px;font:600 56px/1 var(--font);letter-spacing:.1em;font-variant-numeric:tabular-nums}
+.pass p{margin:0;color:var(--mu2);font-size:14px}
+.fine{margin:0 0 6px}
+.reset{min-height:32px;padding:0;border:0;background:none;color:var(--mu2);text-decoration:underline;text-underline-offset:3px;font-size:13px}
 
-/* about dialog */
-dialog{max-width:min(620px,calc(100% - 32px));border:0;padding:0;background:var(--red);color:var(--ink)}
-dialog::backdrop{background:rgba(13,11,11,.75)}
-.about{padding:24px 24px 22px}
-.about h2{font-size:30px;margin-top:18px}
-.about h2:first-child{margin-top:0}
-.about p{margin:0;font-weight:600}
-.about ol{list-style:none;margin:8px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
-.about li{background:var(--ink);color:#fff;padding:12px}
-.about li b{display:block;color:var(--red);font:900 22px/1 var(--cond);font-stretch:70%;text-transform:uppercase;margin-bottom:4px}
-.about .tag{margin-top:18px;font:900 22px/1.05 var(--cond);font-stretch:70%;text-transform:uppercase}
-.about .x{float:right;background:var(--ink);color:#fff;border:0;min-height:44px;padding:0 14px;font:800 14px var(--cond);text-transform:uppercase}
-@media(max-width:560px){.about ol{grid-template-columns:minmax(0,1fr)}}
-@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+/* sections */
+.band{position:relative;max-width:1200px;margin:0 auto;padding:clamp(72px,10vw,132px) max(16px,4vw) 0}
+.label{display:inline-flex;align-items:center;gap:9px;margin:0 0 18px;color:var(--ac2);font-size:14px;font-weight:500}
+.label::before{content:'';width:8px;height:8px;border-radius:2px;background:currentColor;box-shadow:0 0 12px currentColor}
+.split{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:20px 56px;align-items:end;margin-bottom:36px}
+.split h2,.cta h2{margin:0;font:600 clamp(32px,4.4vw,52px)/1.05 var(--font);letter-spacing:-.04em}
+.split p{margin:0;max-width:520px;color:var(--mu);font-size:17px}
+@media(max-width:780px){.split{grid-template-columns:minmax(0,1fr)}}
+.cards3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+@media(max-width:900px){.cards3{grid-template-columns:minmax(0,1fr)}}
+.card{position:relative;overflow:hidden;border:1px solid var(--bd);border-radius:18px;background:linear-gradient(180deg,rgba(255,255,255,.045),rgba(255,255,255,.01))}
+.card .shot{height:168px;display:grid;place-items:center;padding:20px;border-bottom:1px solid var(--bd);
+  background:radial-gradient(ellipse 70% 80% at 50% 0%,rgba(94,106,210,.22),transparent 70%)}
+.card .txt{padding:20px 22px 24px}
+.card h3{margin:0 0 6px;font:600 20px/1.25 var(--font);letter-spacing:-.02em}
+.card p{margin:0;color:var(--mu);font-size:15px}
+.ui{width:100%;max-width:290px;border:1px solid var(--bd2);border-radius:12px;background:rgba(12,13,17,.92);box-shadow:0 20px 40px rgba(0,0,0,.45);font-size:13px}
+.ui .r{display:flex;align-items:center;gap:10px;padding:10px 12px}
+.ui .r+.r{border-top:1px solid var(--bd)}
+.ui .r span{flex:1;color:var(--mu2)}
+.ui .r em{font-style:normal;color:var(--mu);font-size:12px;display:block}
+.ui.code{padding:14px 16px;border-color:rgba(130,143,255,.4);background:radial-gradient(ellipse at 0% 0%,rgba(130,143,255,.28),transparent 65%),#11121a}
+.ui.code b{display:block;font:600 34px/1.1 var(--font);letter-spacing:.1em;margin:2px 0}
+.ui.code span{color:var(--mu2);font-size:12px}
+.ui.park{display:flex;justify-content:center;align-items:flex-end;height:110px;border:0;background:none;box-shadow:none;position:relative}
+.ui.park .pin{position:static;transform:none}
+.ui.park::after{content:'';position:absolute;bottom:0;left:50%;width:9px;height:9px;margin-left:-4.5px;border-radius:50%;background:var(--ac3);box-shadow:0 0 0 4px rgba(94,106,210,.3),0 0 16px var(--ac2)}
+.fleet{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:16px}
+.fc{display:flex;flex-direction:column;border:1px solid var(--bd);border-radius:18px;overflow:hidden;background:linear-gradient(180deg,rgba(255,255,255,.045),rgba(255,255,255,.01))}
+.fc .stage{height:180px}
+.fc .info{display:flex;flex-direction:column;flex:1}
+.fc .line{flex:1}
+.fc .row2{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.fc .row2 span{color:var(--mu2);font-size:14px}
+.fc .row2 button{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--bd2);background:rgba(255,255,255,.04);font-size:14px;font-weight:500}
+.fc .row2 button:hover{background:rgba(255,255,255,.09)}
+.quote{margin:0 0 20px;padding:clamp(24px,4vw,48px);border:1px solid var(--bd);border-radius:20px;
+  background:radial-gradient(ellipse at 0% 0%,rgba(94,106,210,.18),transparent 55%),rgba(255,255,255,.02)}
+.quote blockquote{margin:0;font:500 clamp(22px,2.8vw,34px)/1.3 var(--font);letter-spacing:-.025em}
+.quote figcaption{margin-top:18px;color:var(--mu)}
+.idea{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-bottom:56px}
+.idea div{padding:24px;border:1px solid var(--bd);border-radius:18px;background:rgba(255,255,255,.02)}
+.idea h3{margin:0 0 8px;font:600 18px var(--font)}
+.idea p{margin:0;color:var(--mu)}
+@media(max-width:780px){.idea{grid-template-columns:minmax(0,1fr)}}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;border-top:1px solid var(--bd);padding-top:36px}
+.stats b{display:block;font:600 clamp(40px,5.4vw,64px)/1 var(--font);letter-spacing:-.045em;font-variant-numeric:tabular-nums}
+.stats span{display:block;margin-top:8px;color:var(--mu);font-size:15px}
+.stats + small{display:block;margin-top:16px;color:var(--mu);font-size:13px}
+.cta{position:relative;text-align:center;padding:clamp(96px,13vw,170px) 16px}
+.cta::before{content:'';position:absolute;z-index:-1;left:15%;right:15%;top:15%;bottom:15%;pointer-events:none;background:radial-gradient(ellipse at center,rgba(94,106,210,.22),transparent 68%)}
+.cta h2{max-width:780px;margin:0 auto 14px}
+.cta p{margin:0 0 28px;color:var(--mu);font-size:17px}
+.foot{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:20px 48px;max-width:1200px;margin:0 auto;padding:32px max(16px,4vw) 44px;
+  border-top:1px solid var(--bd);color:var(--mu);font-size:13px}
+.foot p{margin:0 0 8px}
+@media(max-width:780px){.foot{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 </style>
 </head>
 <body>
-<header class="top">
-  <div class="brand">
-    <h1>The <em>Unofficial</em> Test Drive</h1>
-    <p class="sub">The ride to Taraweeh became the test drive. Dubai, every night of Ramadan. <span class="proto">Concept prototype, simulated fleet</span></p>
-  </div>
-  <ol class="steps" id="steps" aria-label="Progress">
-    <li data-s="book">Book</li><li data-s="drive">Drive</li><li data-s="leave">Leave it</li>
-  </ol>
-  <button class="ghost" id="aboutBtn" type="button">The idea</button>
+<nav class="nav" aria-label="Page">
+  <a class="mark" href="#top"><span class="moon" aria-hidden="true"></span>The Unofficial Test Drive</a>
+  <div class="links"><a href="#app">Map</a><a href="#how">How it works</a><a href="#fleet">Fleet</a><a href="#idea">The idea</a></div>
+  <a class="pill pri" href="#app">Find a car</a>
+</nav>
+
+<header class="hero" id="top">
+  <div class="orb" aria-hidden="true"></div>
+  <p class="eyebrow">Every night of Ramadan · Dubai</p>
+  <h1 class="grad">The Unofficial Test Drive</h1>
+  <p class="intro">The ride to Taraweeh became the test drive. Take an MG from one mosque, pray at another, and leave it there for the next driver.</p>
+  <div class="ctas"><a class="pill pri" href="#app">Find a car tonight</a><a class="pill" href="#how">How it works</a></div>
 </header>
-<main class="app">
-  <div class="mapwrap">
-    <div id="map" role="region" aria-label="Map of Dubai mosques with MG cars"></div>
-    <div class="hint" id="hint" aria-hidden="true"></div>
-    <div class="loading" id="loading">Loading the Dubai map…</div>
+
+<section class="appsec" id="app" aria-label="Map and booking">
+  <div class="win">
+    <div class="wbar">
+      <span class="live"><i></i>Dubai, tonight</span>
+      <ol class="steps" id="steps" aria-label="Progress"><li>Book</li><li>Drive</li><li>Leave it</li></ol>
+      <span class="tagp">Concept prototype</span>
+    </div>
+    <div class="wbody">
+      <div class="mapwrap">
+        <div id="map" role="region" aria-label="Map of Dubai mosques with MG cars"></div>
+        <div class="hint" id="hint" aria-hidden="true"></div>
+        <div class="loading" id="loading">Loading the Dubai map…</div>
+      </div>
+      <aside class="panel" aria-label="Booking">
+        <div class="pbody" id="pbody" aria-live="polite"><h2>Pick a mosque to start</h2><p class="lede">Loading the fleet…</p></div>
+        <div class="pfoot" id="pfoot"></div>
+      </aside>
+    </div>
   </div>
-  <aside class="panel" aria-label="Booking">
-    <div class="pbody" id="pbody" aria-live="polite"><h2>Pick a mosque to start</h2><p class="lede">Loading the fleet…</p></div>
-    <div class="pfoot" id="pfoot"></div>
-  </aside>
-</main>
-<dialog id="about" aria-labelledby="aboutTitle">
-  <div class="about">
-    <button class="x" type="button" id="aboutClose">Close</button>
-    <h2 id="aboutTitle">The insight</h2>
-    <p>The drive to Taraweeh is the most regular drive of Ramadan, and many people pick a different mosque each night. Nobody sees it as a test drive.</p>
-    <h2>The idea</h2>
+</section>
+
+<section class="band" id="how">
+  <p class="label">How it works</p>
+  <div class="split">
+    <h2 class="grad">Book. Drive. Leave it.</h2>
     <p>Mosques become pick-up and drop-off points for MG cars. Take one from a mosque, pray Taraweeh at another, and leave it there.</p>
-    <h2>How it works</h2>
-    <ol>
-      <li><b>Book</b>Reserve an MG at your starting mosque.</li>
-      <li><b>Drive</b>Take it on the journey to Taraweeh prayers.</li>
-      <li><b>Leave it</b>Park at the destination mosque for the next driver.</li>
-    </ol>
-    <p class="tag">Every unofficial job needs an official partner.</p>
   </div>
-</dialog>
+  <div class="cards3">
+    <article class="card">
+      <div class="shot" aria-hidden="true"><div class="ui">
+        <div class="r"><span>Jumeirah Mosque<em>Jumeirah 1 · RX9, MG7</em></span><b class="ct">3</b></div>
+        <div class="r"><span>Al Rahim Mosque<em>Dubai Marina · Cyberster, ZS</em></span><b class="ct">2</b></div>
+      </div></div>
+      <div class="txt"><h3>Book</h3><p>Reserve an MG at your starting mosque.</p></div>
+    </article>
+    <article class="card">
+      <div class="shot" aria-hidden="true"><div class="ui code"><span>Unlock code</span><b class="grad">4821</b><span>MG RX9 · waiting at Jumeirah Mosque</span></div></div>
+      <div class="txt"><h3>Drive</h3><p>Take it on the journey to Taraweeh prayers.</p></div>
+    </article>
+    <article class="card">
+      <div class="shot" aria-hidden="true"><div class="ui park"><div class="pin to"><svg viewBox="0 0 20 20"><path d="M2 18v-6.5C2 8 4.6 5.6 8 4.7c.2-.9.6-1.6 1-2 .4.4.8 1.1 1 2 3.4.9 6 3.3 6 6.8V18H2Z"/><path d="M16.8 18V6.5l.7-2.4.7 2.4V18h-1.4Z"/></svg><b>Parked</b></div></div></div>
+      <div class="txt"><h3>Leave it</h3><p>Park at the destination mosque for the next driver.</p></div>
+    </article>
+  </div>
+</section>
+
+<section class="band" id="fleet">
+  <p class="label">The fleet</p>
+  <div class="split">
+    <h2 class="grad" id="fleetTitle">MGs parked at the masjid</h2>
+    <p>Every model waits at a mosque somewhere in the city. Pick the one you have been curious about and try it on the drive you already make every night.</p>
+  </div>
+  <div class="fleet" id="fleetGrid"></div>
+</section>
+
+<section class="band" id="idea">
+  <p class="label">The idea</p>
+  <figure class="quote">
+    <blockquote>The drive to Taraweeh is the most regular drive of Ramadan, and many people pick a different mosque each night. Nobody sees it as a test drive.</blockquote>
+    <figcaption>The insight</figcaption>
+  </figure>
+  <div class="idea">
+    <div><h3>The idea</h3><p>Mosques become pick-up and drop-off points for MG cars. Take one from a mosque, pray Taraweeh at another, and leave it there.</p></div>
+    <div><h3>Why it works</h3><p>No showroom visit and no salesperson. The test drive happens on a route people already drive, at the time they already drive it.</p></div>
+  </div>
+  <div class="stats" id="stats"></div>
+  <small>Figures from this prototype's sample fleet.</small>
+</section>
+
+<section class="cta">
+  <h2 class="grad">Tonight's Taraweeh is a test drive.</h2>
+  <p>Every unofficial job needs an official partner.</p>
+  <div class="ctas"><a class="pill pri" href="#app">Find a car</a></div>
+</section>
+
+<footer class="foot">
+  <a class="mark" href="#top"><span class="moon" aria-hidden="true"></span>The Unofficial Test Drive</a>
+  <div>
+    <p>Concept prototype for the campaign. The fleet, availability, unlock codes and bookings are simulated; this is not an MG Motor service.</p>
+    <p id="credits">Map: © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors via <a href="https://overturemaps.org">Overture Maps</a>. Mosque positions: Overture Maps places. Car photos and specs: © MG Motor, from <a href="https://www.mg-uae.com/">mg-uae.com</a>.</p>
+  </div>
+</footer>
+
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
 {
@@ -233,29 +364,37 @@ const MOSQUES = [
 ].map(([id, name, short, area, lat, lon]) => ({id, name, short: short || name, area, lat, lon}));
 const MQ = Object.fromEntries(MOSQUES.map(m => [m.id, m]));
 
+// h: headline spec and img: product photo, both from MG Motor UAE (mg-uae.com). col: colour for the fallback drawing.
 const MODELS = {
-  rx9: {n: 'MG RX9', k: 'RX9', t: 'suv7', b: 'Large SUV', s: 7, p: 'Petrol', l: 'Room for the whole family, grandparents included.',
-        c: [['#c9cbce', 'Silver'], ['#2a2c30', 'Black'], ['#ecebe6', 'Pearl white'], ['#8e7f6c', 'Champagne']]},
-  hs:  {n: 'MG HS', k: 'HS', t: 'suv', b: 'Compact SUV', s: 5, p: 'Petrol', l: 'Easy to slot in when the mosque car park is full.',
-        c: [['#b1150d', 'Red'], ['#d7d8d9', 'White'], ['#5b6168', 'Grey']]},
-  zs:  {n: 'MG ZS', k: 'ZS', t: 'suvs', b: 'Small SUV', s: 5, p: 'Petrol', l: 'Small and nimble for the busy streets around the masjid.',
-        c: [['#1e4d8c', 'Blue'], ['#ecebe6', 'White'], ['#c9cbce', 'Silver']]},
-  mg7: {n: 'MG7', k: 'MG7', t: 'fast', b: 'Fastback sedan', s: 5, p: 'Petrol', l: 'Low, long and quiet on Sheikh Zayed Road.',
-        c: [['#2a2c30', 'Black'], ['#b1150d', 'Red'], ['#c9cbce', 'Silver']]},
-  gt:  {n: 'MG GT', k: 'GT', t: 'sedan', b: 'Sedan', s: 5, p: 'Petrol', l: 'A sensible sedan for the nightly run.',
-        c: [['#d7d8d9', 'White'], ['#5b6168', 'Grey']]},
-  mg4: {n: 'MG4 EV', k: 'MG4', t: 'hatch', b: 'Electric hatchback', s: 5, p: 'Electric', l: 'Arrive in silence. Fully electric.',
-        c: [['#e8e3d6', 'Ivory'], ['#3d7a74', 'Teal'], ['#2a2c30', 'Black']]},
-  cyb: {n: 'MG Cyberster', k: 'Cyberster', t: 'road', b: 'Electric roadster', s: 2, p: 'Electric', l: 'Two seats, roof down, for the suhoor run.',
-        c: [['#c4170f', 'Red'], ['#e7d36a', 'Yellow'], ['#2a2c30', 'Black']]}
+  rx9: {"n": "MG RX9", "k": "RX9", "t": "suv7", "b": "Large SUV", "s": 7, "p": "Petrol", "h": "Spacious 7-seat cabin", "l": "Room for the whole family, grandparents included.", "col": "#3f5641", "img": "assets/cars/mg-rx9.webp"},
+  hs: {"n": "MG HS", "k": "HS", "t": "suv", "b": "Compact SUV", "s": 5, "p": "Petrol", "h": "2.0 Turbo engine", "l": "Easy to slot in when the mosque car park is full.", "col": "#1b1c1f", "img": "assets/cars/mg-hs.webp"},
+  zs: {"n": "MG ZS", "k": "ZS", "t": "suvs", "b": "Small SUV", "s": 5, "p": "Petrol", "h": "1.5 Turbo engine", "l": "Small and nimble for the busy streets around the masjid.", "col": "#b3121a", "img": "assets/cars/mg-zs.webp"},
+  mg7: {"n": "MG 7", "k": "MG7", "t": "fast", "b": "Fastback sedan", "s": 5, "p": "Petrol", "h": "2.0 Turbo performance", "l": "Low, long and quiet on Sheikh Zayed Road.", "col": "#1f6e5a", "img": "assets/cars/mg-7.webp"},
+  gt: {"n": "MG GT", "k": "GT", "t": "sedan", "b": "Sedan", "s": 5, "p": "Petrol", "h": "1.5T engine", "l": "A sensible sedan for the nightly run.", "col": "#b3121a", "img": "assets/cars/mg-gt.webp"},
+  mg4: {"n": "MG 4 EV", "k": "MG4", "t": "hatch", "b": "Electric hatchback", "s": 5, "p": "Electric", "h": "Up to 530 km range", "l": "Arrive in silence. Fully electric.", "col": "#e5892c", "img": "assets/cars/mg-4-ev.webp"},
+  cyb: {"n": "MG Cyberster", "k": "Cyberster", "t": "road", "b": "Electric roadster", "s": 2, "p": "Electric", "h": "0–100 km/h in 3.2 s", "l": "Two seats, roof down, for the suhoor run.", "col": "#c4170f", "img": "assets/cars/mg-cyberster.webp"}
 };
 
 // Starting fleet: which models wait at which mosque tonight (sample data).
 const PLAN = {
-  jumeirah: ['rx9', 'mg7', 'cyb'], grand: ['rx9', 'zs'], tajer: ['hs', 'rx9', 'gt'], futtaim: ['rx9', 'zs'],
-  horalanz: ['gt'], satwa: ['zs', 'rx9'], tariq: ['mg7', 'hs'], farooq: ['rx9', 'rx9', 'mg4', 'hs'],
-  fattan: ['gt', 'mg4'], quoz: [], salam: ['rx9', 'hs'], ehills: ['cyb', 'rx9'], rahim: ['cyb', 'mg7', 'zs'],
-  nadsheba: ['rx9', 'mg7'], dso: ['mg4', 'zs'], warqa: ['rx9', 'zs'], mirdif: ['hs', 'rx9', 'mg4'], rashidiya: ['rx9', 'hs', 'gt']
+  jumeirah: ["rx9", "mg7", "cyb"],
+  grand: ["rx9", "zs"],
+  tajer: ["hs", "rx9", "gt"],
+  futtaim: ["rx9", "zs"],
+  horalanz: ["gt"],
+  satwa: ["zs", "rx9"],
+  tariq: ["mg7", "hs"],
+  farooq: ["rx9", "rx9", "mg4", "hs"],
+  fattan: ["gt", "mg4"],
+  quoz: [],
+  salam: ["rx9", "hs"],
+  ehills: ["cyb", "rx9"],
+  rahim: ["cyb", "mg7", "zs"],
+  nadsheba: ["rx9", "mg7"],
+  dso: ["mg4", "zs"],
+  warqa: ["rx9", "zs"],
+  mirdif: ["hs", "rx9", "mg4"],
+  rashidiya: ["rx9", "hs", "gt"]
 };
 
 /* ---------- helpers ---------- */
@@ -263,6 +402,7 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const KEY = 'unofficial-test-drive-dubai-v1';
+const mobile = () => innerWidth <= 900;
 
 function haversine(a, b) {
   const r = Math.PI / 180, dLa = (b.lat - a.lat) * r, dLo = (b.lon - a.lon) * r;
@@ -279,14 +419,14 @@ function freshFleet() {
   const rnd = seeded(1448), count = {}, fleet = {};
   for (const [mid, models] of Object.entries(PLAN)) for (const k of models) {
     count[k] = (count[k] || 0) + 1;
-    const id = MODELS[k].k.toUpperCase().slice(0, 3) + '-' + String(count[k]).padStart(2, '0');
-    fleet[id] = {m: k, color: (count[k] - 1) % MODELS[k].c.length, at: mid, fuel: 55 + Math.round(rnd() * 45)};
+    const id = MODELS[k].k.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 3) + '-' + String(count[k]).padStart(2, '0');
+    fleet[id] = {m: k, at: mid, fuel: 55 + Math.round(rnd() * 45)};
   }
   return fleet;
 }
 const fresh = () => ({v: 1, step: 'pick', from: null, car: null, to: null, filter: 'all', fleet: freshFleet(), trips: [], booking: null, last: null});
 
-/* ---------- car drawing ---------- */
+/* ---------- car pictures ---------- */
 const TYPES = { // side profiles, facing right; x0/x1 tail/nose, rt roof, rd rear roof drop, rf/wb windscreen top/base, hy hood
   suv7:  {x0: 8,  x1: 232, ry: 40, dk: 6,  rr: 20, rt: 13, rd: 3, rf: 150, wb: 194, hy: 37, gb: 31, gy: 33, go: 10, wh: [56, 192], wr: 17, pl: [.36, .7], clad: 1},
   suv:   {x0: 16, x1: 226, ry: 42, dk: 6,  rr: 28, rt: 16, rd: 4, rf: 146, wb: 190, hy: 39, gb: 44, gy: 35, go: 10, wh: [62, 186], wr: 17, pl: [.52], clad: 1},
@@ -323,8 +463,11 @@ function carArt(type, color) {
     `<path d="M${x0 + 1},${ry - 3} L${x0 + 10},${ry - 5}" stroke="#ff2a14" stroke-width="3" stroke-linecap="round"/>` +
     wh.map(wheel).join('') + `</svg>`;
 }
-const carOf = id => { const c = S.fleet[id], m = MODELS[c.m]; return {id, ...c, model: m, paint: m.c[c.color]}; };
-const art = id => { const c = carOf(id); return carArt(c.model.t, c.paint[0]); };
+const carOf = id => { const c = S.fleet[id]; return {id, ...c, model: MODELS[c.m]}; };
+function pic(k, eager) {
+  const m = MODELS[k];
+  return m.img ? `<img class="photo" src="${esc(m.img)}" alt="${esc(m.n)}" ${eager ? '' : 'loading="lazy" '}decoding="async">` : carArt(m.t, m.col);
+}
 
 /* ---------- state ---------- */
 let S;
@@ -334,11 +477,13 @@ const carsAt = (mid, f = S.filter) => Object.keys(S.fleet).filter(id => S.fleet[
 const fmtKm = km => (km < 10 ? km.toFixed(1) : Math.round(km)) + ' km';
 
 /* ---------- map ---------- */
-const map = L.map('map', {zoomControl: false, preferCanvas: true, minZoom: 10, maxZoom: 17, zoomSnap: .25, wheelPxPerZoomLevel: 90, maxBoundsViscosity: 1});
+const map = L.map('map', {zoomControl: false, preferCanvas: true, minZoom: 10, maxZoom: 17, zoomSnap: .25, wheelPxPerZoomLevel: 90, maxBoundsViscosity: 1, scrollWheelZoom: false});
 L.control.zoom({position: 'bottomright'}).addTo(map);
-map.attributionControl.setPrefix(false).addAttribution('Map © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors, <a href="https://overturemaps.org">Overture Maps</a>');
+map.attributionControl.setPrefix(false).addAttribution('© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, <a href="https://overturemaps.org">Overture Maps</a>');
 for (const [name, z] of [['base', 300], ['streets', 350], ['roads', 380], ['labels', 450]]) { map.createPane(name).style.zIndex = z; }
 map.getPane('labels').style.pointerEvents = 'none';
+map.on('click focus', () => map.scrollWheelZoom.enable());
+map.getContainer().addEventListener('mouseleave', () => map.scrollWheelZoom.disable());
 const mosqueBounds = L.latLngBounds(MOSQUES.map(m => [m.lat, m.lon]));
 let mapBounds = null;
 map.fitBounds(mosqueBounds, {padding: [30, 30], animate: false});
@@ -346,7 +491,8 @@ map.fitBounds(mosqueBounds, {padding: [30, 30], animate: false});
 const pinIcon = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 18v-6.5C2 8 4.6 5.6 8 4.7c.2-.9.6-1.6 1-2 .4.4.8 1.1 1 2 3.4.9 6 3.3 6 6.8V18H2Z"/><path d="M16.8 18V6.5l.7-2.4.7 2.4V18h-1.4Z"/></svg>';
 const markers = {};
 for (const m of MOSQUES) {
-  markers[m.id] = L.marker([m.lat, m.lon], {icon: L.divIcon({className: 'mq', iconSize: [0, 0]}), title: m.name, alt: m.name, keyboard: true, riseOnHover: true}).addTo(map).on('click', () => onMosque(m.id));
+  markers[m.id] = L.marker([m.lat, m.lon], {icon: L.divIcon({className: 'mq', iconSize: [0, 0]}), title: m.name, alt: m.name, keyboard: true, riseOnHover: true})
+    .addTo(map).on('click', () => onMosque(m.id));
 }
 
 let routeLayers = [], carDot = null, raf = 0;
@@ -364,8 +510,9 @@ function drawRoute(animate) {
   clearRoute();
   if (!S.from || !S.to) return;
   const pts = arc(MQ[S.from], MQ[S.to]);
-  routeLayers.push(L.polyline(pts, {color: '#0d0b0b', weight: 9, opacity: .9, interactive: false}).addTo(map));
-  routeLayers.push(L.polyline(pts, {color: '#fff', weight: 3.5, dashArray: '1 9', lineCap: 'round', interactive: false}).addTo(map));
+  routeLayers.push(L.polyline(pts, {color: '#5e6ad2', weight: 14, opacity: .22, interactive: false}).addTo(map));
+  routeLayers.push(L.polyline(pts, {color: '#a5b0ff', weight: 3, opacity: .95, interactive: false}).addTo(map));
+  routeLayers.push(L.polyline(pts, {color: '#ffffff', weight: 3, dashArray: '1 10', lineCap: 'round', interactive: false}).addTo(map));
   if (!animate) return;
   carDot = L.marker(pts[0], {icon: L.divIcon({className: '', html: '<div class="cardot"></div>', iconSize: [0, 0]}), interactive: false, keyboard: false, zIndexOffset: 2000}).addTo(map);
   if (reduce) { carDot.setLatLng(pts[Math.round(pts.length * .45)]); return; }
@@ -411,17 +558,17 @@ function mosqueRow(m, right, act = 'from') {
 
 function carCard(id) {
   const c = carOf(id), m = c.model;
-  return `<article class="car"><div class="stage">${carArt(m.t, c.paint[0])}</div><div class="info">
-    <h3>${esc(m.n)}</h3>
+  return `<article class="car"><div class="stage">${pic(c.m, true)}</div><div class="info">
+    ${m.h ? `<p class="hl">${esc(m.h)}</p>` : ''}<h3>${esc(m.n)}</h3>
     <p class="spec">${esc(m.b)} · ${m.s} seats · ${esc(m.p)}</p>
     <p class="line">${esc(m.l)}</p>
-    <div class="fuel"><i><b style="width:${c.fuel}%"></b></i><span>${m.p === 'Electric' ? 'Charge' : 'Fuel'} ${c.fuel}% · ${esc(c.paint[1])} · ${esc(id)}</span></div>
-    <button class="btn" type="button" data-act="take" data-id="${id}">Take this one</button></div></article>`;
+    <div class="fuel"><i><b style="width:${+c.fuel || 0}%"></b></i><span>${m.p === 'Electric' ? 'Charge' : 'Fuel'} ${+c.fuel || 0}% · ${esc(id)}</span></div>
+    <button class="btn" type="button" data-act="take" data-id="${esc(id)}">Take this one</button></div></article>`;
 }
 
 const VIEWS = {
   pick() {
-    const total = Object.keys(S.fleet).length - (S.booking ? 1 : 0);
+    const total = Object.keys(S.fleet).length;
     const list = MOSQUES.slice().sort((a, b) => (carsAt(b.id).length > 0) - (carsAt(a.id).length > 0) || a.name.localeCompare(b.name));
     return `<h2>Pick a mosque to start</h2>
       <p class="lede">${total} MG cars are parked at ${MOSQUES.length} mosques across Dubai tonight. Take one to Taraweeh at another mosque and leave it there.</p>
@@ -448,24 +595,24 @@ const VIEWS = {
     const c = carOf(S.car), m = MQ[S.from];
     const list = MOSQUES.filter(x => x.id !== m.id).sort((a, b) => haversine(m, a) - haversine(m, b));
     return `<button class="back" type="button" data-act="backcar">← Change car</button>
-      <div class="mini">${art(S.car)}<span><b>${esc(c.model.n)}</b><small>${esc(c.paint[1])} · from ${esc(m.name)}</small></span></div>
+      <div class="mini"><div class="stage">${pic(c.m, true)}</div><span><b>${esc(c.model.n)}</b><small>From ${esc(m.name)}</small></span></div>
       <h2>Where are you praying Taraweeh tonight?</h2>
       <p class="lede">Tap a mosque on the map or choose one below. You leave the car there for the next driver.</p>
-      <ul class="list">${list.map(x => { const t = trip(m.id, x.id); return mosqueRow(x, `<span class="ct km">${fmtKm(t.km)}</span>`, 'to'); }).join('')}</ul>`;
+      <ul class="list">${list.map(x => mosqueRow(x, `<span class="ct km">${fmtKm(trip(m.id, x.id).km)}</span>`, 'to')).join('')}</ul>`;
   },
   confirm() {
     const c = carOf(S.car), a = MQ[S.from], b = MQ[S.to], t = trip(a.id, b.id);
     return `<button class="back" type="button" data-act="backdrop">← Change mosque</button>
-      <div class="car"><div class="stage">${art(S.car)}</div></div>
+      <div class="car"><div class="stage">${pic(c.m, true)}</div></div>
       <h2 style="margin-top:16px">Your unofficial test drive</h2>
-      <p class="meta">${esc(c.model.n)} · ${esc(c.paint[1])} · ${c.model.s} seats · ${esc(c.model.p)}</p>
+      <p class="meta">${esc(c.model.n)} · ${esc(c.model.b)} · ${c.model.s} seats · ${esc(c.model.p)}</p>
       <div class="route"><i></i><p>${esc(a.name)}<small>Pick up · ${esc(a.area)}</small></p><span class="bar"></span><span></span><i class="to"></i><p>${esc(b.name)}<small>Pray Taraweeh, then leave it here · ${esc(b.area)}</small></p></div>
-      <div class="facts"><div><b>${fmtKm(t.km)}</b><span>about, by road</span></div><div><b>${t.min} min</b><span>about, at Isha time</span></div><div><b>Free</b><span>it's a test drive</span></div></div>
+      <div class="facts"><div><b class="grad">${fmtKm(t.km)}</b><span>about, by road</span></div><div><b class="grad">${t.min} min</b><span>about, at Isha time</span></div><div><b class="grad">Free</b><span>it's a test drive</span></div></div>
       <button class="btn" type="button" data-act="book">Book this drive</button>`;
   },
   drive() {
     const k = S.booking, c = carOf(k.car), a = MQ[k.from], b = MQ[k.to];
-    return `<div class="pass"><span>Unlock code</span><strong>${esc(k.code)}</strong><p>${esc(c.model.n)} · ${esc(c.paint[1])} · ${esc(c.id)} is waiting at ${esc(a.name)}. Unlock it within 20 minutes.</p></div>
+    return `<div class="pass"><span>Unlock code</span><strong class="grad">${esc(k.code)}</strong><p>${esc(c.model.n)} · ${esc(c.id)} is waiting at ${esc(a.name)}. Unlock it within 20 minutes.</p></div>
       <h2>Drive to ${esc(b.short)}</h2>
       <p class="lede">Take it on the journey to Taraweeh. About ${fmtKm(k.km)}, around ${k.min} minutes.</p>
       <div class="route"><i></i><p>${esc(a.name)}<small>${esc(a.area)}</small></p><span class="bar"></span><span></span><i class="to"></i><p>${esc(b.name)}<small>${esc(b.area)}</small></p></div>
@@ -475,10 +622,10 @@ const VIEWS = {
   done() {
     const k = S.last, c = carOf(k.car), b = MQ[k.to];
     const km = S.trips.reduce((s, x) => s + x.km, 0);
-    return `<div class="car"><div class="stage">${art(k.car)}</div></div>
+    return `<div class="car"><div class="stage">${pic(c.m, true)}</div></div>
       <h2 style="margin-top:16px">Left at ${esc(b.short)} for the next driver</h2>
       <p class="lede">The ${esc(c.model.n)} now shows up at ${esc(b.name)}. Taqabbal Allah.</p>
-      <div class="tally"><div><b>${S.trips.length}</b><span>${S.trips.length === 1 ? 'test drive' : 'test drives'} by you</span></div><div><b>${fmtKm(km).replace(' km', '')}</b><span>km driven, about</span></div></div>
+      <div class="tally"><div><b class="grad">${S.trips.length}</b><span>${S.trips.length === 1 ? 'test drive' : 'test drives'} by you</span></div><div><b class="grad">${fmtKm(km).replace(' km', '')}</b><span>km driven, about</span></div></div>
       <button class="btn" type="button" data-act="again">Book another drive</button>
       <button class="btn alt" type="button" data-act="fromhere">Take a car from ${esc(b.short)}</button>`;
   }
@@ -488,9 +635,18 @@ let resetArmed = false;
 function renderFoot() {
   const km = S.trips.reduce((s, x) => s + x.km, 0);
   const mine = S.trips.length ? `Your drives: ${S.trips.length}, about ${fmtKm(km)}. ` : '';
-  $('pfoot').innerHTML = `<p class="fine">${mine}Concept prototype for the campaign. The fleet, availability, codes and bookings are simulated sample data; this is not an MG Motor service.
-    Distances are straight-line estimates. Mosque positions and map: OpenStreetMap contributors and Overture Maps.</p>
+  $('pfoot').innerHTML = `<p class="fine">${mine}Simulated fleet and bookings. Distances are straight-line estimates.</p>
     <button class="reset" type="button" data-act="reset">${resetArmed ? 'Tap again to put every car back' : 'Reset the demo'}</button>`;
+}
+function renderFleet() {
+  const avail = k => Object.keys(S.fleet).filter(id => S.fleet[id].m === k && !(S.booking && S.booking.car === id)).length;
+  const keys = Object.keys(MODELS);
+  $('fleetTitle').textContent = `${keys.length === 7 ? 'Seven' : keys.length} MGs, parked at the masjid`;
+  $('fleetGrid').innerHTML = keys.map(k => { const m = MODELS[k], n = avail(k); return `<article class="fc"><div class="stage">${pic(k)}</div><div class="info">
+    ${m.h ? `<p class="hl">${esc(m.h)}</p>` : ''}<h3>${esc(m.n)}</h3><p class="spec">${esc(m.b)} · ${m.s} seats · ${esc(m.p)}</p><p class="line">${esc(m.l)}</p>
+    <div class="row2"><span>${n} parked tonight</span><button type="button" data-act="show" data-id="${k}">Show on map</button></div></div></article>`; }).join('');
+  $('stats').innerHTML = [[MOSQUES.length, 'mosques as pick-up and drop-off points'], [Object.keys(S.fleet).length, 'cars waiting tonight'], [keys.length, 'models to try']]
+    .map(([v, l]) => `<div><b class="grad">${v}</b><span>${esc(l)}</span></div>`).join('');
 }
 
 const HINTS = {
@@ -507,10 +663,12 @@ function renderSteps() {
 }
 function render(scroll) {
   $('pbody').innerHTML = VIEWS[S.step]();
-  renderFoot(); renderSteps(); renderPins();
+  const chip = document.querySelector('.chips [aria-pressed=true]'); // keep the chosen model in view in the chip row
+  if (chip) { const row = chip.parentElement; row.scrollLeft = Math.max(0, chip.offsetLeft - row.offsetLeft - (row.clientWidth - chip.offsetWidth) / 2); }
+  renderFoot(); renderSteps(); renderPins(); renderFleet();
   $('hint').textContent = HINTS[S.step]();
   drawRoute(S.step === 'drive');
-  if (scroll) document.querySelector('.panel').scrollTop = 0;
+  if (scroll && !mobile()) document.querySelector('.panel').scrollTop = 0;
   save();
 }
 
@@ -545,21 +703,25 @@ const ACTS = {
   },
   again() { S.step = 'pick'; S.from = S.car = S.to = null; render(true); map.flyToBounds(mosqueBounds, {padding: [30, 30], animate: !reduce, duration: .7}); },
   fromhere() { const id = S.to; S.to = null; S.car = null; S.from = id; S.step = 'car'; render(true); },
+  show(k) {
+    S.filter = k;
+    if (S.step === 'car' || S.step === 'done') { S.step = 'pick'; S.from = S.car = S.to = null; }
+    render(true);
+    $('app').scrollIntoView({behavior: reduce ? 'auto' : 'smooth', block: 'start'});
+  },
   reset() {
     if (!resetArmed) { resetArmed = true; renderFoot(); return; }
     resetArmed = false; S = fresh(); clearRoute(); render(true); map.fitBounds(mosqueBounds, {padding: [30, 30]});
   }
 };
-document.querySelector('.panel').addEventListener('click', e => {
-  const b = e.target.closest('[data-act]'); if (!b) return;
-  if (b.dataset.act !== 'reset') resetArmed = false;
-  ACTS[b.dataset.act](b.dataset.id);
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-act]'); if (!b || !ACTS[b.dataset.act]) return;
+  const act = b.dataset.act, inPanel = !!b.closest('.panel');
+  if (act !== 'reset') resetArmed = false;
+  ACTS[act](b.dataset.id);
   const panel = document.querySelector('.panel');
-  if (innerWidth <= 860 && !['filter', 'reset'].includes(b.dataset.act) && panel.getBoundingClientRect().top < 0) panel.scrollIntoView({block: 'start', behavior: reduce ? 'auto' : 'smooth'});
+  if (inPanel && mobile() && !['filter', 'reset'].includes(act) && panel.getBoundingClientRect().top < 60) panel.scrollIntoView({block: 'start', behavior: reduce ? 'auto' : 'smooth'});
 });
-$('aboutBtn').addEventListener('click', () => { const d = $('about'); if (d.showModal) d.showModal(); else d.setAttribute('open', ''); });
-$('aboutClose').addEventListener('click', () => $('about').close ? $('about').close() : $('about').removeAttribute('open'));
-$('about').addEventListener('click', e => { if (e.target === $('about')) $('about').close(); });
 
 /* ---------- vector map ---------- */
 function dec(s) {
@@ -582,8 +744,8 @@ async function getJSON(url, onBytes) {
   for (;;) { const {done, value} = await reader.read(); if (done) break; parts.push(value); got += value.length; onBytes && onBytes(got); }
   return JSON.parse(await new Blob(parts).text());
 }
-const W = {m: [1.6, 2.2, 3, 4, 5, 6, 7], t: [1, 1.4, 2, 2.8, 3.6, 4.6, 5.6], s: [.6, .9, 1.3, 1.9, 2.6, 3.4, 4.2], q: [.4, .6, .9, 1.3, 1.8, 2.4, 3], r: [.3, .4, .5, .8, 1.2, 1.6, 2]};
-const OP = {m: 1, t: .95, s: .8, q: .6, r: .38};
+const W = {m: [1.4, 1.9, 2.6, 3.4, 4.4, 5.4, 6.4], t: [1, 1.3, 1.8, 2.5, 3.2, 4.2, 5.2], s: [.6, .9, 1.2, 1.7, 2.3, 3, 3.8], q: [.4, .6, .8, 1.2, 1.6, 2.2, 2.8], r: [.3, .4, .5, .8, 1.1, 1.5, 1.9]};
+const OP = {m: .55, t: .38, s: .24, q: .15, r: .09};
 const roadLayers = {};
 const MAJOR = new Set(['Deira', 'Bur Dubai', 'Jumeirah 1', 'Downtown Dubai', 'Business Bay', 'Al Barsha', 'Dubai Marina', 'Palm Jumeirah', 'Al Quoz',
   'Mirdif', 'Al Warqa', 'Nad Al Sheba', 'Dubai Hills', 'Al Qusais', 'International City', 'Dubai Silicon Oasis', 'Dubai Festival City', 'Umm Suqeim',
@@ -599,9 +761,9 @@ async function drawMap() {
   try {
     const d = await getJSON('data/dubai-map.json', n => { loading.textContent = `Loading the Dubai map… ${Math.round(n / 1024)} KB`; });
     const base = L.canvas({pane: 'base', padding: .3}), roads = L.canvas({pane: 'roads', padding: .3});
-    L.polygon(d.land.map(p => p.map(dec)), {renderer: base, stroke: false, fillColor: '#f2170d', fillOpacity: 1, interactive: false}).addTo(map);
-    L.polygon(d.water.map(p => p.map(dec)), {renderer: base, stroke: false, fillColor: '#0d0b0b', fillOpacity: 1, interactive: false}).addTo(map);
-    for (const k of ['q', 's', 't', 'm']) roadLayers[k] = L.polyline(d.roads[k].map(dec), {renderer: roads, color: '#0d0b0b', opacity: OP[k], weight: 1, interactive: false, lineCap: 'round', lineJoin: 'round'}).addTo(map);
+    L.polygon(d.land.map(p => p.map(dec)), {renderer: base, color: '#828fff', opacity: .35, weight: 1, fillColor: '#111218', fillOpacity: 1, interactive: false}).addTo(map);
+    L.polygon(d.water.map(p => p.map(dec)), {renderer: base, color: '#828fff', opacity: .25, weight: .8, fillColor: '#060709', fillOpacity: 1, interactive: false}).addTo(map);
+    for (const k of ['q', 's', 't', 'm']) roadLayers[k] = L.polyline(d.roads[k].map(dec), {renderer: roads, color: '#c3c9e0', opacity: OP[k], weight: 1, interactive: false, lineCap: 'round', lineJoin: 'round'}).addTo(map);
     for (const [name, lat, lon] of d.districts) {
       const label = name === 'Dubai International Airport' ? 'DXB Airport' : name;
       L.marker([lat, lon], {pane: 'labels', interactive: false, keyboard: false, icon: L.divIcon({className: '', iconSize: [0, 0], html: `<div class="dl${MAJOR.has(name) ? ' major' : ''}">${esc(label)}</div>`})}).addTo(map);
@@ -611,13 +773,13 @@ async function drawMap() {
     fitMin(); styleRoads();
     loading.hidden = true;
     getJSON('data/dubai-streets.json').then(st => {
-      roadLayers.r = L.polyline(st.map(dec), {renderer: L.canvas({pane: 'streets', padding: .3}), color: '#0d0b0b', opacity: OP.r, weight: 1, interactive: false}).addTo(map);
+      roadLayers.r = L.polyline(st.map(dec), {renderer: L.canvas({pane: 'streets', padding: .3}), color: '#c3c9e0', opacity: OP.r, weight: 1, interactive: false}).addTo(map);
       styleRoads();
     }).catch(() => {});
   } catch (e) {
     loading.textContent = 'The street map could not load. Mosques and cars still work.';
     setTimeout(() => { loading.hidden = true; }, 2500);
-    map.getContainer().style.background = '#f2170d';
+    map.getContainer().style.background = '#111218';
   }
 }
 function fitMin() { if (!mapBounds) return; map.setMinZoom(Math.max(10, map.getBoundsZoom(mapBounds, true))); }
@@ -628,10 +790,12 @@ ro.observe($('map'));
 /* ---------- boot ---------- */
 function start(d) {
   S = d && d.v === 1 && d.fleet ? d : (load() || fresh());
-  if (S.step === 'drive' && !S.booking) S.step = 'pick';
-  if (S.step === 'done' && !S.last) S.step = 'pick';
+  if (Object.values(S.fleet).some(c => !MODELS[c.m])) { S.fleet = freshFleet(); S.booking = null; S.last = null; S.step = 'pick'; S.from = S.car = S.to = null; }
+  if (S.filter !== 'all' && !MODELS[S.filter]) S.filter = 'all';
+  if (S.step === 'drive' && !(S.booking && S.fleet[S.booking.car])) { S.booking = null; S.step = 'pick'; }
+  if (S.step === 'done' && !(S.last && S.fleet[S.last.car])) S.step = 'pick';
   if (['car', 'drop', 'confirm'].includes(S.step) && !S.from) S.step = 'pick';
-  if (['drop', 'confirm'].includes(S.step) && !S.car) S.step = 'car';
+  if (['drop', 'confirm'].includes(S.step) && !S.fleet[S.car]) S.step = 'car';
   if (S.step === 'confirm' && !S.to) S.step = 'drop';
   render();
   if (S.from && S.to && ['confirm', 'drive'].includes(S.step)) fitPair();
